@@ -63,5 +63,5 @@ createServer((req, res) => {
   if (stat(`${target}.html`)) return send(res, 200, `${target}.html`);
   return notFound();
 }).listen(port, host, () => {
-  console.log(`TJify 미리 보기: http://${host}:${port}${base}/`);
+  console.log(`norebangifer 미리 보기: http://${host}:${port}${base}/`);
 });

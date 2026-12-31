@@ -1,6 +1,7 @@
 "use client";
 
 import { useLang } from "@/lib/i18n/react";
+import { SITE_NAME } from "@/lib/site";
 
 /** 사이트 하단 소개. README에 적던 설명을 방문자가 사이트 안에서 바로 읽을 수 있게 옮겼다 (한국어·영어) */
 export function AboutSection({ aiEnabled }: { aiEnabled: boolean }) {
@@ -11,7 +12,7 @@ function AboutKo({ aiEnabled }: { aiEnabled: boolean }) {
   return (
     <section aria-labelledby="about-title" className="mt-auto space-y-2 border-t border-line pt-6">
       <h2 id="about-title" className="text-sm font-semibold">
-        TJify 소개
+        {SITE_NAME} 소개
       </h2>
       <p className="text-sm text-muted">
         노래방 갈 때마다 같은 노래만 부르게 되는 게 싫어서 만든 사이트예요. 평소에 듣던 플레이리스트를 넣으면 곡마다 TJ·금영 번호를 찾고, 부르기 어려운지,
@@ -80,7 +81,7 @@ function AboutEn({ aiEnabled }: { aiEnabled: boolean }) {
   return (
     <section aria-labelledby="about-title" className="mt-auto space-y-2 border-t border-line pt-6">
       <h2 id="about-title" className="text-sm font-semibold">
-        About TJify
+        About {SITE_NAME}
       </h2>
       <p className="text-sm text-muted">
         I made this because I kept singing the same songs at karaoke. Add a playlist you already listen to, and for each song it finds the TJ and KY (Kumyoung) karaoke

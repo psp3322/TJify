@@ -8,7 +8,7 @@ import { STORAGE_KEYS } from "./storage";
 import { createStoredValue } from "./stored-value";
 
 export type BrandView = "both" | Brand;
-export type SortMode = "default" | "title" | "artist" | "easy" | "hard" | "popular";
+export type SortMode = "default" | "title" | "artist" | "easy" | "hard" | "popular" | "niche";
 
 export interface Prefs {
   brandView: BrandView;

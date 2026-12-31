@@ -1,10 +1,10 @@
-# TJify 운영·개발 안내
+# norebangifer 운영·개발 안내
 
 사이트 소개는 [README](../README.md)에 있습니다. 이 문서는 사이트를 직접 올리거나 고치려는 사람을 위한 안내입니다.
 
 ## 어떻게 돌아가나요
 
-TJify는 서버가 없는 정적 사이트입니다. `npm run build`를 하면 `out/` 폴더에 HTML·CSS·자바스크립트 파일이 만들어지고, 이 파일만 올리면 어디서든 열립니다.
+norebangifer는 서버가 없는 정적 사이트입니다. `npm run build`를 하면 `out/` 폴더에 HTML·CSS·자바스크립트 파일이 만들어지고, 이 파일만 올리면 어디서든 열립니다.
 
 - **노래방 번호**: 방문자 브라우저가 [Manana 노래방 API](https://api.manana.kr/karaoke)를 바로 부릅니다 (TJ·금영 모두).
 - **재생목록**: 브라우저가 YouTube Data API와 Spotify Web API를 바로 부릅니다. 공개 YouTube 재생목록은 API 키로, 계정 목록은 로그인 토큰으로 읽습니다.

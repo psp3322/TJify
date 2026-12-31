@@ -11,7 +11,7 @@ import { insightQueue, useInsights } from "@/lib/client/insight-queue";
 import { matchQueue, useMatchQueue } from "@/lib/client/match-queue";
 import { hasNumber, resolveNumber, trackKey, type MatchStore, type OverrideStore } from "@/lib/client/match-store";
 import { insightEngine, settingsStore } from "@/lib/client/settings";
-import { songMeta, type SongMeta } from "@/lib/client/song-meta";
+import { songMeta, sortByMeta, type SongMeta } from "@/lib/client/song-meta";
 import {
   myDifficultyStore,
   overridesStore,
@@ -30,6 +30,7 @@ import { MATCHER_VERSION } from "@/lib/constants";
 import { setLang, type Lang, type MessageKey, type Translate } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/react";
 import { canonicalLinkUrl, isPlaylistLink, parsePlaylistLink, type PlaylistLink } from "@/lib/playlist-link";
+import { SITE_NAME } from "@/lib/site";
 import { compact } from "@/lib/text/normalize";
 import { parsePastedList } from "@/lib/text/paste-import";
 import { BRANDS, type Brand, type Track } from "@/lib/types";
@@ -72,21 +73,6 @@ function finishOAuthReturn(): Promise<LoginOutcome | null> {
 function sortTracks(tracks: Track[], mode: "title" | "artist"): Track[] {
   const pick = mode === "title" ? (t: Track) => t.title : (t: Track) => t.artists[0] ?? "";
   return [...tracks].sort((a, b) => pick(a).localeCompare(pick(b), "ko"));
-}
-
-/** 난이도·인기 정렬. 정보가 없는 곡은 뒤로 보내고, 같으면 원래 순서를 지킨다 */
-function sortByMeta(tracks: Track[], mode: SortMode, meta: Map<string, SongMeta>): Track[] {
-  if (mode !== "easy" && mode !== "hard" && mode !== "popular") return tracks;
-  const value = (t: Track) => {
-    const m = meta.get(trackKey(t));
-    if (mode === "popular") return m && m.popularity >= 0 ? -m.popularity : Infinity;
-    if (!m || m.difficulty === null) return Infinity;
-    return mode === "easy" ? m.difficulty : -m.difficulty;
-  };
-  return tracks
-    .map((t, i) => ({ t, i, v: value(t) }))
-    .sort((a, b) => a.v - b.v || a.i - b.i)
-    .map((x) => x.t);
 }
 
 function availableIn(key: string, brands: Brand[], store: MatchStore, overrides: OverrideStore) {
@@ -291,7 +277,7 @@ export default function TjifyApp() {
       <header className="flex flex-wrap items-start gap-3">
         <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
           <h1 className="text-2xl font-black tracking-tight">
-            TJify<span className="text-accent">.</span>
+            {SITE_NAME}<span className="text-accent">.</span>
           </h1>
           <p className="text-sm text-muted">{t("site.tagline")}</p>
         </div>
@@ -570,6 +556,7 @@ function Toolbar(props: {
             <option value="easy">{t("sort.easy")}</option>
             <option value="hard">{t("sort.hard")}</option>
             <option value="popular">{t("sort.popular")}</option>
+            <option value="niche">{t("sort.niche")}</option>
           </select>
         </label>
       </div>

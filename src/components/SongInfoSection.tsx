@@ -3,7 +3,7 @@
 import type { SongMeta } from "@/lib/client/song-meta";
 import { setMyDifficulty } from "@/lib/client/stores";
 import { useT } from "@/lib/i18n/react";
-import { formatViews } from "@/lib/insights/popularity";
+import { formatViews, nichenessLabel } from "@/lib/insights/popularity";
 import { difficultyKey, singAlongKey, tagLabel } from "@/lib/insights/types";
 import { formatChartPeriod } from "@/lib/karaoke/chart-period";
 import { RichText } from "./RichText";
@@ -31,7 +31,7 @@ export function SongInfoSection({ trackKeyValue, meta, aiEnabled, aiPending }: P
           <h3 className="text-sm font-semibold">{t("info.difficulty")}</h3>
           {meta.difficulty !== null && (
             <span className="text-sm">
-              {t(difficultyKey(meta.difficulty))}
+              {meta.difficulty}/5 · {t(difficultyKey(meta.difficulty))}
               <span className="ml-1 text-xs text-muted">{meta.difficultyIsMine ? t("info.mine") : t("info.estimate", { engine })}</span>
             </span>
           )}
@@ -84,6 +84,8 @@ export function SongInfoSection({ trackKeyValue, meta, aiEnabled, aiPending }: P
           <h3 className="text-sm font-semibold">{t("info.singAlongTitle")}</h3>
           {meta.singAlong && <span className="text-sm text-accent">{t(singAlongKey(meta.singAlong, true))}</span>}
         </div>
+        <p className="text-sm font-semibold">Nicheness {nichenessLabel(meta.singAlong, t)}</p>
+        <p className="text-xs text-muted">{t("info.nicheHelp")}</p>
         <ul className="space-y-0.5 text-xs text-muted">
           {meta.chart && <li>{t("info.chart", { rank: meta.chart[0], period: formatChartPeriod(meta.chart[1], lang) })}</li>}
           {meta.aiPopularity !== null && <li>{t("info.aiPopularity", { engine, n: meta.aiPopularity })}</li>}

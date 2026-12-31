@@ -1,4 +1,4 @@
-# TJify
+# norebangifer
 
 [한국어](./README.md) · **English**
 
@@ -10,6 +10,7 @@ Paste a playlist you already listen to, and for each song it shows:
 
 - **TJ and KY (Kumyoung) karaoke numbers**: uncertain numbers get a `?`, and you can tap a song to pick another candidate or search yourself
 - **Difficulty**: five levels from very easy to very hard, with reasons (high notes, rap, fast tempo and so on). An AI estimates it, and your own rating comes first if you set one
+- **Nicheness** ranges from 1/4 (mainstream) to 4/4 (fans only). It uses the same signals as sing-along potential. Songs with no data appear last when sorted by Most niche.
 - **Sing-along potential**: whether the people you're with will know it, shown as "Sing-along / Widely known / Fairly known / Fans only"
 - **What should I sing?**: picks a song you haven't sung in the last 2 weeks. With "Only sing-along songs" on, it picks from those
 - **Singing history**, and sorting by easiest, hardest or most popular

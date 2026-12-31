@@ -2,7 +2,8 @@
 
 import type { SongMeta } from "@/lib/client/song-meta";
 import { useT } from "@/lib/i18n/react";
-import { difficultyKey, singAlongKey, type SingAlong } from "@/lib/insights/types";
+import { nichenessLabel } from "@/lib/insights/popularity";
+import { difficultyKey, type SingAlong } from "@/lib/insights/types";
 
 const DIFFICULTY_STYLE: Record<number, string> = {
   1: "border-ok/40 text-ok",
@@ -22,26 +23,22 @@ const SING_ALONG_STYLE: Record<SingAlong, string> = {
 /** 목록 한 줄의 난이도·대중성 꼬리표 */
 export function SongBadges({ meta }: { meta: SongMeta }) {
   const { t } = useT();
-  if (meta.difficulty === null && !meta.singAlong) return null;
+  const { difficulty, singAlong } = meta;
+  const badge = "rounded-full border px-1.5 py-px text-[11px] leading-4";
+  const unknown = "border-line text-muted";
   return (
     <span className="mt-1 flex flex-wrap gap-1">
-      {meta.difficulty !== null && (
-        <span
-          className={`rounded-full border px-1.5 py-px text-[11px] leading-4 ${DIFFICULTY_STYLE[meta.difficulty]}`}
-          title={meta.difficultyIsMine ? t("badge.mineTitle") : t("badge.aiTitle")}
-        >
-          {t(difficultyKey(meta.difficulty))}
-          {meta.difficultyIsMine ? t("badge.mine") : ""}
-        </span>
-      )}
-      {meta.singAlong && (
-        <span
-          className={`rounded-full border px-1.5 py-px text-[11px] leading-4 ${SING_ALONG_STYLE[meta.singAlong]}`}
-          title={t(singAlongKey(meta.singAlong, true))}
-        >
-          {meta.chart ? t("badge.chart", { rank: meta.chart[0] }) : t(singAlongKey(meta.singAlong))}
-        </span>
-      )}
+      <span
+        className={`${badge} ${difficulty === null ? unknown : DIFFICULTY_STYLE[difficulty]}`}
+        title={difficulty === null ? undefined : t(meta.difficultyIsMine ? "badge.mineTitle" : "badge.aiTitle")}
+      >
+        {t("info.difficulty")} {difficulty === null ? t("badge.unknown") : `${difficulty}/5 · ${t(difficultyKey(difficulty))}`}
+        {meta.difficultyIsMine && t("badge.mine")}
+      </span>
+      <span className={`${badge} ${singAlong ? SING_ALONG_STYLE[singAlong] : unknown}`} title={t("info.nicheHelp")}>
+        Nicheness {nichenessLabel(singAlong, t)}
+      </span>
+      {meta.chart && <span className={`${badge} border-accent/30 text-accent`}>{t("badge.chart", { rank: meta.chart[0] })}</span>}
     </span>
   );
 }

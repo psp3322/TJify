@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_MODEL, describeInsightError, estimateSongs, type InsightClient } from "./claude";
-import { formatViews, popularityScore, singAlongLevel } from "./popularity";
+import { formatViews, nicheness, popularityScore, singAlongLevel } from "./popularity";
 import { InsightRefusedError, toInsights } from "./prompt";
 
 // 아래 응답은 구조화 출력 스키마 모양대로 만든 테스트용 데이터다 (실제 Claude 답변 아님)
@@ -107,5 +107,17 @@ describe("formatViews", () => {
     expect(formatViews(150_000_000, "en")).toBe("150M views");
     expect(formatViews(3_500_000, "en")).toBe("3.5M views");
     expect(formatViews(950, "en")).toBe("950 views");
+  });
+});
+
+describe("Nicheness", () => {
+  it("대중적일수록 낮은 점수를 주고 정보가 없으면 비워 둔다", () => {
+    expect([5, 4, 3, 2, 1, null].map((aiPopularity) => nicheness(singAlongLevel({ aiPopularity }))))
+      .toEqual([1, 2, 3, 4, 4, null]);
+  });
+
+  it("조회수와 차트로 확인된 대중성도 반영한다", () => {
+    expect(nicheness(singAlongLevel({ views: 20_000_000, aiPopularity: 1 }))).toBe(2);
+    expect(nicheness(singAlongLevel({ chartRank: 100, views: 10 }))).toBe(1);
   });
 });

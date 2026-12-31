@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import TjifyApp from "@/components/TjifyApp";
+import { SITE_NAME } from "@/lib/site";
 
 export default function Page() {
   return (
@@ -15,7 +16,7 @@ function Shell() {
     <div className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-5 px-4 pt-6">
       <div>
         <h1 className="text-2xl font-black tracking-tight">
-          TJify<span className="text-accent">.</span>
+          {SITE_NAME}<span className="text-accent">.</span>
         </h1>
         <p className="text-sm text-muted">내 플레이리스트를 노래방 번호로 · Your playlists as karaoke numbers</p>
       </div>

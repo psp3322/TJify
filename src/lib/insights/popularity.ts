@@ -1,4 +1,4 @@
-import type { Lang } from "@/lib/i18n";
+import type { Lang, Translate } from "@/lib/i18n";
 import type { SingAlong } from "./types";
 
 export interface PopularitySignals {
@@ -11,6 +11,15 @@ export interface PopularitySignals {
 }
 
 const ORDER: SingAlong[] = ["fans", "some", "many", "everyone"];
+
+/** 대중성 4단계를 반대로 읽는다. 자료가 없으면 점수를 매기지 않는다. */
+export function nicheness(level: SingAlong | null): number | null {
+  return level === null ? null : ORDER.length - ORDER.indexOf(level);
+}
+
+export function nichenessLabel(level: SingAlong | null, t: Translate): string {
+  return level ? `${nicheness(level)}/4 · ${t(`niche.${level}`)}` : t("badge.unknown");
+}
 
 function fromAi(p: number | null | undefined): SingAlong | null {
   if (p === null || p === undefined) return null;

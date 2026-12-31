@@ -1,6 +1,8 @@
-import { popularityScore, singAlongLevel } from "@/lib/insights/popularity";
+import { nicheness, popularityScore, singAlongLevel } from "@/lib/insights/popularity";
 import type { DifficultyTag, InsightEngine, SingAlong } from "@/lib/insights/types";
 import type { ChartIndex } from "@/lib/karaoke/tj-chart";
+import type { SortMode } from "./stores";
+import { trackKey } from "@/lib/track-key";
 import type { Track } from "@/lib/types";
 import type { InsightStore } from "./insight-queue";
 import { resolveNumber, type MatchStore, type OverrideStore } from "./match-store";
@@ -54,4 +56,20 @@ export function songMeta(track: Track, key: string, src: MetaSources): SongMeta 
     singAlong: singAlongLevel(signals),
     popularity: popularityScore(signals),
   };
+}
+
+/** 난이도·인기 정렬. 정보가 없는 곡은 뒤로 보내고, 같으면 원래 순서를 지킨다 */
+export function sortByMeta(tracks: Track[], mode: SortMode, meta: Map<string, SongMeta>): Track[] {
+  if (mode !== "easy" && mode !== "hard" && mode !== "popular" && mode !== "niche") return tracks;
+  const value = (t: Track) => {
+    const m = meta.get(trackKey(t));
+    if (mode === "niche") return -(nicheness(m?.singAlong ?? null) ?? 0);
+    if (mode === "popular") return m && m.popularity >= 0 ? -m.popularity : Infinity;
+    if (!m || m.difficulty === null) return Infinity;
+    return mode === "easy" ? m.difficulty : -m.difficulty;
+  };
+  return tracks
+    .map((t, i) => ({ t, i, v: value(t) }))
+    .sort((a, b) => a.v - b.v || a.i - b.i)
+    .map((x) => x.t);
 }
