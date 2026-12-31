@@ -63,14 +63,14 @@ it("한 곡이 끝날 때마다 화면에 알리고 다음 곡을 시작한다",
   expect(queue.getSnapshot().searching.size).toBe(MATCH_CONCURRENCY);
 });
 
-it("결과가 한꺼번에 쏟아지면 화면은 한 번만 다시 그린다", async () => {
+it("긴 목록이 한꺼번에 실패해도 오래 걸리지 않고, 화면은 한 번만 다시 그린다", async () => {
   service.matchTrack.mockImplementation(async (item) => ({ key: item.key, tj: failed, ky: failed }));
   const queue = await openQueue();
   const listener = vi.fn();
   queue.subscribe(listener);
-  queue.setWork(songs(100), ["tj", "ky"]);
+  queue.setWork(songs(5000), ["tj", "ky"]);
   await vi.advanceTimersByTimeAsync(1000);
-  expect(Object.keys(queue.getSnapshot().store)).toHaveLength(100);
+  expect(Object.keys(queue.getSnapshot().store)).toHaveLength(5000);
   expect(listener).toHaveBeenCalledTimes(1);
 });
 

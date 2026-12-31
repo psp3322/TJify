@@ -5,7 +5,7 @@ import { MATCH_CONCURRENCY } from "@/lib/constants";
 import { t } from "@/lib/i18n";
 import { retryKaraokeServer } from "@/lib/karaoke/providers";
 import { matchTrack } from "@/lib/karaoke/service";
-import type { Brand, MatchRequestItem, Track } from "@/lib/types";
+import type { Brand, MatchRequestItem, MatchResult, Track } from "@/lib/types";
 import { dropErrors, isFresh, mergeResults, pruneStore, trackKey, type MatchStore } from "./match-store";
 import { loadJson, saveJson, STORAGE_KEYS } from "./storage";
 
@@ -32,7 +32,11 @@ class MatchQueue {
   private store: MatchStore = {};
   private loaded = false;
   private items: MatchRequestItem[] = [];
+  /** items에서 이 앞의 곡들은 더 볼 필요가 없다 (결과가 있거나 이미 찾기 시작했다) */
+  private cursor = 0;
   private brands: Brand[] = [];
+  /** 찾기는 끝났지만 아직 store에 합치지 않은 결과. 서버 장애로 수천 곡이 한꺼번에 끝나도 멈추지 않게 모아서 합친다 */
+  private finished: MatchResult[] = [];
   private readonly attempted = new Set<string>();
   private readonly inflight = new Set<string>();
   private running = true;
@@ -59,6 +63,7 @@ class MatchQueue {
 
   setWork(tracks: Track[], brands: Brand[]) {
     this.items = tracks.map((track) => ({ key: trackKey(track), title: track.title, artists: track.artists }));
+    this.cursor = 0;
     this.brands = brands;
     this.pump();
   }
@@ -77,10 +82,12 @@ class MatchQueue {
 
   /** 한 곡을 처음부터 다시 찾는다 */
   rematch(key: string) {
+    this.mergeFinished();
     const next = { ...this.store };
     delete next[key];
     this.store = next;
     this.attempted.delete(key);
+    this.cursor = 0;
     this.scheduleSave();
     this.pump();
     this.emit();
@@ -88,10 +95,12 @@ class MatchQueue {
 
   /** 검색 오류가 났던 곡들을 다시 대기열에 올린다. 서버를 쉬게 하던 중이어도 직접 누른 것이므로 바로 요청해 본다 */
   retryFailed() {
+    this.mergeFinished();
     this.store = dropErrors(this.store);
     for (const key of [...this.attempted]) {
       if (!isFresh(this.store[key], this.brands)) this.attempted.delete(key);
     }
+    this.cursor = 0;
     retryKaraokeServer();
     this.resume();
   }
@@ -111,12 +120,20 @@ class MatchQueue {
   private emit() {
     clearTimeout(this.emitTimer);
     this.emitTimer = undefined;
+    this.mergeFinished();
     this.snapshot = this.makeSnapshot();
     for (const l of this.listeners) l();
   }
 
   private emitSoon() {
     this.emitTimer ??= setTimeout(() => this.emit(), EMIT_MS);
+  }
+
+  private mergeFinished() {
+    if (this.finished.length === 0) return;
+    this.store = pruneStore(mergeResults(this.store, this.finished));
+    this.finished = [];
+    this.scheduleSave();
   }
 
   /** 곡이 잇달아 끝나는 동안에도 저장이 밀리지 않게, 예약된 저장이 있으면 그대로 둔다 */
@@ -128,7 +145,11 @@ class MatchQueue {
   }
 
   private nextItem(): MatchRequestItem | undefined {
-    return this.items.find(({ key }) => !this.inflight.has(key) && !this.attempted.has(key) && !isFresh(this.store[key], this.brands));
+    for (; this.cursor < this.items.length; this.cursor++) {
+      const { key } = this.items[this.cursor];
+      if (!this.inflight.has(key) && !this.attempted.has(key) && !isFresh(this.store[key], this.brands)) return this.items[this.cursor];
+    }
+    return undefined;
   }
 
   /** 빈자리만큼 다음 곡을 시작한다 */
@@ -149,10 +170,10 @@ class MatchQueue {
     try {
       // 검색 실패는 결과의 error로 담겨 오므로, 여기서 잡히는 건 예상하지 못한 오류뿐이다
       const result = await matchTrack(item, this.brands);
-      this.store = pruneStore(mergeResults(this.store, [result]));
-      this.scheduleSave();
+      this.finished.push(result);
     } catch (error) {
       this.attempted.delete(item.key);
+      this.cursor = 0;
       this.error = error instanceof Error ? error.message : t("match.unexpected");
     } finally {
       this.inflight.delete(item.key);
