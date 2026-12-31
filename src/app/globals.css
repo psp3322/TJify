@@ -162,7 +162,7 @@ button:disabled { cursor: default; }
   background: repeating-linear-gradient(transparent 0 2px,#101010 2px 3px),linear-gradient(to top,#00aeff 35%,#ac68fb 65%,#ff693b 90%) bottom / 100% 24px;
 }
 .controls [role=radiogroup] { border: none; padding: 0; gap: 3px; }
-.controls button, .source-tabs button, .import-panel form button, .demo-controls button, .toolbar button, .toolbar select {
+.controls button, .source-tabs button, .import-panel form button, .demo-controls button, .match-status button, .toolbar button, .toolbar select {
   background: var(--chrome);
   color: #121212;
   box-shadow: var(--raised);
@@ -205,10 +205,30 @@ button:disabled { cursor: default; }
 .demo-link { color: #88d9ff; padding: 12px 5px; font-size: 14px; }
 .num { font-family: var(--display); }
 .toolbar select { color-scheme: light; }
+.match-status { padding: 10px 14px 12px; background: #101011; border: 1px solid #555; }
+.match-bar { position: relative; height: 12px; padding: 2px; overflow: hidden; background: #030303; box-shadow: inset 1px 1px #000, inset -1px -1px #555; }
+/* 곡이 하나씩 끝날 때마다 너비가 바뀌므로 transition을 걸면 찾는 내내 화면을 다시 계산하게 된다 */
+.match-bar > div { height: 100%; background: repeating-linear-gradient(90deg, var(--color-accent) 0 6px, transparent 6px 8px); }
+/* 끝난 곡이 아직 없어도 찾고 있다는 게 보이게 빛이 지나간다 */
+.match-bar.is-searching::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 25%;
+  background: linear-gradient(90deg, transparent, rgb(148 219 255 / 0.55), transparent);
+  animation: match-sweep 1.6s linear infinite;
+}
+@keyframes match-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(400%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .match-bar.is-searching::after { animation: none; content: none; }
+}
 #about-title { font: bold 16px var(--display); color: #fff; }
 #about-title::before { content: "▚▚▚ "; color: #b177ff; }
 .deck > section { margin-top: 12px; }
-:is(.controls,.source-tabs,.demo-controls,.import-panel form,.toolbar) button:active { box-shadow: var(--inset); }
+:is(.controls,.source-tabs,.demo-controls,.import-panel form,.match-status,.toolbar) button:active { box-shadow: var(--inset); }
 @media (max-width: 580px) {
   .deck { padding-top: 12px; gap: 12px; }
   .deck > nav { margin-bottom: -7px; }

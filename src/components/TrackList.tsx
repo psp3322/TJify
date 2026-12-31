@@ -15,6 +15,7 @@ interface Props {
   tracks: Track[];
   brands: Brand[];
   store: MatchStore;
+  searching: ReadonlySet<string>;
   overrides: OverrideStore;
   sung: Record<string, number[]>;
   meta: Map<string, SongMeta>;
@@ -22,7 +23,7 @@ interface Props {
 }
 
 /** 곡 목록. 길면 스크롤할 때마다 PAGE개씩 더 그린다 */
-export function TrackList({ tracks, brands, store, overrides, sung, meta, onSelect }: Props) {
+export function TrackList({ tracks, brands, store, searching, overrides, sung, meta, onSelect }: Props) {
   const { t } = useT();
   const [limit, setLimit] = useState(PAGE);
   const sentinel = useRef<HTMLLIElement>(null);
@@ -67,7 +68,7 @@ export function TrackList({ tracks, brands, store, overrides, sung, meta, onSele
               </span>
               <span className="flex shrink-0 gap-3">
                 {brands.map((b) => (
-                  <NumberBadge key={b} brand={b} resolved={resolveNumber(key, b, store, overrides)} />
+                  <NumberBadge key={b} brand={b} resolved={resolveNumber(key, b, store, overrides)} searching={searching.has(key)} />
                 ))}
               </span>
             </button>

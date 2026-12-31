@@ -14,6 +14,7 @@ interface Props {
   poolSize: number;
   brands: Brand[];
   store: MatchStore;
+  searching: ReadonlySet<string>;
   overrides: OverrideStore;
   meta?: SongMeta;
   onReroll(): void;
@@ -21,7 +22,7 @@ interface Props {
 }
 
 /** "오늘 뭐 부르지?" 무작위 추천 카드 */
-export function RandomPick({ track, poolSize, brands, store, overrides, meta, onReroll, onClose }: Props) {
+export function RandomPick({ track, poolSize, brands, store, searching, overrides, meta, onReroll, onClose }: Props) {
   const { t } = useT();
   const dialog = useRef<HTMLDialogElement>(null);
 
@@ -56,7 +57,7 @@ export function RandomPick({ track, poolSize, brands, store, overrides, meta, on
           )}
           <div className="mt-5 flex justify-center gap-8">
             {brands.map((b) => (
-              <NumberBadge key={b} brand={b} resolved={resolveNumber(key, b, store, overrides)} size="lg" />
+              <NumberBadge key={b} brand={b} resolved={resolveNumber(key, b, store, overrides)} searching={searching.has(key)} size="lg" />
             ))}
           </div>
           <p className="mt-4 text-xs text-muted">{t("random.pool", { n: poolSize })}</p>

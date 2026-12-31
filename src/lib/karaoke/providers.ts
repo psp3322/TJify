@@ -18,6 +18,9 @@ const ttl = (songs: KaraokeSong[]) => (songs.length > 0 ? 12 * HOUR : 1 * HOUR);
 const limit = createLimiter(4);
 const circuit = createCircuit(() => t("target.karaokeServer"));
 
+/** 계속 실패해서 요청을 쉬는 중이어도 다음 검색부터 다시 보낸다 */
+export const resetKaraokeCircuit = () => circuit.reset();
+
 const NON_WORD = /[^\p{L}\p{N}]+/gu;
 
 function cacheKey(...parts: string[]): string {

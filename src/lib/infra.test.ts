@@ -59,6 +59,14 @@ describe("createCircuit", () => {
     expect(failing).toHaveBeenCalledTimes(2);
   });
 
+  it("reset하면 쉬는 중이어도 바로 다시 요청한다", async () => {
+    const run = createCircuit("테스트", 1, 60_000);
+    await expect(run(async () => Promise.reject(new UpstreamError("down", 503)))).rejects.toThrow("down");
+    await expect(run(async () => "ok")).rejects.toThrow("쉬는 중");
+    run.reset();
+    await expect(run(async () => "ok")).resolves.toBe("ok");
+  });
+
   it("404 같은 요청 오류는 장애로 세지 않는다", async () => {
     const run = createCircuit("테스트", 1, 60_000);
     await expect(run(async () => Promise.reject(new UpstreamError("nf", 404)))).rejects.toThrow("nf");

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { BrandMatch, KaraokeSong } from "@/lib/types";
-import { hasNumber, isFresh, mergeResults, pruneStore, resolveNumber, trackKey, type MatchStore } from "./match-store";
+import type { BrandMatch, KaraokeSong, Track } from "@/lib/types";
+import { countMatches, dropErrors, hasNumber, isFresh, mergeResults, pruneStore, resolveNumber, trackKey, type MatchStore } from "./match-store";
 
 // 저장·표시 규칙 확인용 테스트 데이터 (실제 노래방 번호 아님)
 const song: KaraokeSong = { brand: "tj", no: "12345", title: "곡", singer: "가수" };
@@ -25,6 +25,14 @@ describe("mergeResults / isFresh", () => {
   it("버전이 다른 예전 결과는 버린다", () => {
     const store: MatchStore = { a: { v: 0, at: Date.now(), tj: { best: song, confidence: "high", candidates: [] } } };
     expect(isFresh(store.a, ["tj"])).toBe(false);
+  });
+
+  it("dropErrors는 오류였던 브랜드만 지우고, 남는 결과가 없으면 곡을 지운다", () => {
+    const store = dropErrors(mergeResults({}, [{ key: "half", tj: found, ky: failed }, { key: "all", tj: failed, ky: failed }, { key: "ok", tj: none, ky: none }]));
+    expect(store.half.tj?.best).toEqual(song);
+    expect(store.half).not.toHaveProperty("ky");
+    expect(store).not.toHaveProperty("all");
+    expect(isFresh(store.ok, ["tj", "ky"])).toBe(true);
   });
 
   it("오래된 항목부터 지운다", () => {
@@ -63,5 +71,29 @@ describe("resolveNumber", () => {
     expect(hasNumber(resolveNumber("found", "tj", store, {}))).toBe(true);
     expect(hasNumber(resolveNumber("maybe", "tj", store, {}))).toBe(true);
     expect(hasNumber(resolveNumber("none", "tj", store, {}))).toBe(false);
+  });
+});
+
+describe("countMatches", () => {
+  const track = (title: string): Track => ({ id: title, source: "paste", title, artists: [] });
+  const store = mergeResults({}, [
+    { key: "both|", tj: found, ky: found },
+    { key: "tjonly|", tj: found, ky: none },
+    { key: "nowhere|", tj: none, ky: none },
+    { key: "kyfailed|", tj: none, ky: failed },
+  ]);
+  const tracks = ["both", "tjonly", "nowhere", "kyfailed", "waiting"].map(track);
+
+  it("확인한 곡, 번호가 있는 곡, 없는 곡, 확인하지 못한 곡을 센다", () => {
+    expect(countMatches(tracks, ["tj", "ky"], ["tj", "ky"], store, {})).toEqual({ total: 5, done: 4, found: 2, none: 1, failed: 1 });
+  });
+
+  it("번호가 있는지는 화면에 보이는 브랜드로만 따진다", () => {
+    expect(countMatches(tracks, ["tj", "ky"], ["ky"], store, {})).toMatchObject({ done: 4, found: 1, none: 2 });
+  });
+
+  it("같은 곡이 두 줄이면 두 곡으로 세고, 직접 고른 번호도 번호가 있는 곡으로 센다", () => {
+    expect(countMatches([track("both"), track("Both")], ["tj", "ky"], ["tj"], store, {})).toMatchObject({ total: 2, done: 2, found: 2 });
+    expect(countMatches([track("nowhere")], ["tj", "ky"], ["tj"], store, { "nowhere|": { tj: song } })).toMatchObject({ found: 1, none: 0 });
   });
 });

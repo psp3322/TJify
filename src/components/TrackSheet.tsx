@@ -18,6 +18,7 @@ interface Props {
   track: Track;
   brands: Brand[];
   store: MatchStore;
+  searching: ReadonlySet<string>;
   overrides: OverrideStore;
   sung: Record<string, number[]>;
   meta?: SongMeta;
@@ -27,7 +28,7 @@ interface Props {
 }
 
 /** 곡 상세: 번호 후보 고르기, 직접 검색, 불렀어요 기록 */
-export function TrackSheet({ track, brands, store, overrides, sung, meta, aiEnabled, aiPending, onClose }: Props) {
+export function TrackSheet({ track, brands, store, searching, overrides, sung, meta, aiEnabled, aiPending, onClose }: Props) {
   const { t, lang } = useT();
   const dialog = useRef<HTMLDialogElement>(null);
   const key = trackKey(track);
@@ -65,7 +66,7 @@ export function TrackSheet({ track, brands, store, overrides, sung, meta, aiEnab
 
       <div className="space-y-6 px-5 py-5">
         {brands.map((brand) => (
-          <BrandSection key={brand} brand={brand} track={track} trackKeyValue={key} store={store} overrides={overrides} />
+          <BrandSection key={brand} brand={brand} track={track} trackKeyValue={key} store={store} searching={searching.has(key)} overrides={overrides} />
         ))}
 
         {meta && <SongInfoSection trackKeyValue={key} meta={meta} aiEnabled={aiEnabled} aiPending={aiPending} />}
@@ -111,12 +112,14 @@ function BrandSection({
   track,
   trackKeyValue,
   store,
+  searching,
   overrides,
 }: {
   brand: Brand;
   track: Track;
   trackKeyValue: string;
   store: MatchStore;
+  searching: boolean;
   overrides: OverrideStore;
 }) {
   const { t } = useT();
@@ -140,7 +143,7 @@ function BrandSection({
     <section aria-label={t("brandSection.aria", { brand: t(`brand.${brand}`) })}>
       <div className="flex items-end justify-between gap-3">
         <div>
-          <NumberBadge brand={brand} resolved={resolved} size="lg" />
+          <NumberBadge brand={brand} resolved={resolved} searching={searching} size="lg" />
           {resolved.song && (
             <p className="mt-1 text-sm text-muted">
               {resolved.song.title} · {resolved.song.singer}

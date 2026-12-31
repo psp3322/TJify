@@ -1,7 +1,8 @@
 import { MATCHER_VERSION } from "@/lib/constants";
-import type { Brand, BrandMatch, Confidence, KaraokeSong, MatchResult } from "@/lib/types";
+import { trackKey } from "@/lib/track-key";
+import { BRANDS, type Brand, type BrandMatch, type Confidence, type KaraokeSong, type MatchResult, type Track } from "@/lib/types";
 
-export { trackKey } from "@/lib/track-key";
+export { trackKey };
 
 export interface StoredBrandMatch {
   best: KaraokeSong | null;
@@ -63,6 +64,20 @@ export function isFresh(entry: StoredMatch | undefined, brands: Brand[]): boolea
   });
 }
 
+/** 검색 오류로 끝난 결과를 지워 아직 찾지 않은 곡으로 되돌린다. 오류가 없던 브랜드의 결과는 남긴다 */
+export function dropErrors(store: MatchStore): MatchStore {
+  const next: MatchStore = {};
+  for (const [key, entry] of Object.entries(store)) {
+    const kept: StoredMatch = { v: entry.v, at: entry.at };
+    for (const b of BRANDS) {
+      const match = entry[b];
+      if (match && !match.error) kept[b] = match;
+    }
+    if (kept.tj || kept.ky) next[key] = kept;
+  }
+  return next;
+}
+
 /** 오래된 항목부터 지워 localStorage 용량을 지킨다 */
 export function pruneStore(store: MatchStore): MatchStore {
   const keys = Object.keys(store);
@@ -96,4 +111,32 @@ export function resolveNumber(key: string, brand: Brand, store: MatchStore, over
 
 export function hasNumber(r: ResolvedNumber): boolean {
   return r.status === "found" || r.status === "maybe" || r.status === "manual";
+}
+
+export interface MatchCounts {
+  total: number;
+  /** 확인이 끝난 곡 (검색 오류로 끝난 곡도 들어간다) */
+  done: number;
+  /** 화면에 보이는 브랜드 중 하나라도 번호가 있는 곡 */
+  found: number;
+  /** 화면에 보이는 브랜드 어디에도 번호가 없는 곡 */
+  none: number;
+  /** 검색 오류로 확인하지 못한 브랜드가 있는 곡 */
+  failed: number;
+}
+
+/** 번호 찾기가 어디까지 왔는지 목록에 보이는 줄 수로 센다. brands는 찾는 브랜드, view는 화면에 보이는 브랜드 */
+export function countMatches(tracks: Track[], brands: Brand[], view: Brand[], store: MatchStore, overrides: OverrideStore): MatchCounts {
+  const counts: MatchCounts = { total: tracks.length, done: 0, found: 0, none: 0, failed: 0 };
+  for (const track of tracks) {
+    const key = trackKey(track);
+    const entry = store[key];
+    if (!entry || entry.v !== MATCHER_VERSION || !brands.every((b) => entry[b])) continue;
+    counts.done++;
+    if (brands.some((b) => entry[b]?.error && !entry[b]?.best)) counts.failed++;
+    const shown = view.map((b) => resolveNumber(key, b, store, overrides));
+    if (shown.some(hasNumber)) counts.found++;
+    else if (shown.every((r) => r.status === "none")) counts.none++;
+  }
+  return counts;
 }

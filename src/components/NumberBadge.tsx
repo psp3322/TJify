@@ -6,8 +6,16 @@ import type { Brand } from "@/lib/types";
 
 const BRAND_TEXT: Record<Brand, string> = { tj: "text-tj", ky: "text-ky" };
 
+interface Props {
+  brand: Brand;
+  resolved: ResolvedNumber;
+  /** 지금 이 곡의 번호를 찾고 있는지. 아니면 차례를 기다리는 중이다 */
+  searching: boolean;
+  size?: "md" | "lg";
+}
+
 /** 목록 한 줄 오른쪽의 노래방 번호 표시 */
-export function NumberBadge({ brand, resolved, size = "md" }: { brand: Brand; resolved: ResolvedNumber; size?: "md" | "lg" }) {
+export function NumberBadge({ brand, resolved, searching, size = "md" }: Props) {
   const { t } = useT();
   const big = size === "lg";
   const label = <span className={`text-[10px] font-semibold tracking-wide ${BRAND_TEXT[brand]} opacity-80`}>{t(`brand.${brand}`)}</span>;
@@ -16,8 +24,12 @@ export function NumberBadge({ brand, resolved, size = "md" }: { brand: Brand; re
   let title: string | undefined;
   switch (resolved.status) {
     case "pending":
-      body = <span className="num animate-pulse text-muted">···</span>;
-      title = t("number.pending");
+      body = searching ? (
+        <span className="animate-pulse text-sm text-ink">{t("number.searching")}</span>
+      ) : (
+        <span className="text-sm text-muted/70">{t("number.waiting")}</span>
+      );
+      title = searching ? undefined : t("number.waitingTitle");
       break;
     case "found":
     case "manual":

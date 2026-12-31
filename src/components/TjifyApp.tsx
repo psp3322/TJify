@@ -9,7 +9,7 @@ import { libraryStore, useLibrary } from "@/lib/client/library-store";
 import { useTjChart } from "@/lib/client/chart-store";
 import { insightQueue, useInsights } from "@/lib/client/insight-queue";
 import { matchQueue, useMatchQueue } from "@/lib/client/match-queue";
-import { hasNumber, resolveNumber, trackKey, type MatchStore, type OverrideStore } from "@/lib/client/match-store";
+import { countMatches, hasNumber, resolveNumber, trackKey, type MatchStore, type OverrideStore } from "@/lib/client/match-store";
 import { insightEngine, settingsStore } from "@/lib/client/settings";
 import { songMeta, sortByMeta, type SongMeta } from "@/lib/client/song-meta";
 import {
@@ -26,7 +26,6 @@ import {
 } from "@/lib/client/stores";
 import { useStoredValue } from "@/lib/client/stored-value";
 import { siteUrl } from "@/lib/config";
-import { MATCHER_VERSION } from "@/lib/constants";
 import { setLang, type Lang, type MessageKey, type Translate } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/react";
 import { canonicalLinkUrl, isPlaylistLink, parsePlaylistLink, type PlaylistLink } from "@/lib/playlist-link";
@@ -134,7 +133,7 @@ export default function TjifyApp() {
             : "link");
 
   const brands = ALL_BRANDS;
-  const viewBrands = prefs.brandView === "both" ? brands : brands.filter((b) => b === prefs.brandView);
+  const viewBrands = useMemo(() => (prefs.brandView === "both" ? brands : brands.filter((b) => b === prefs.brandView)), [brands, prefs.brandView]);
 
   let libKey: string | null;
   if (tab === "link") libKey = activeLink ? `link:${activeLink.source}:${activeLink.id}` : null;
@@ -233,18 +232,14 @@ export default function TjifyApp() {
     return { done, total: keys.size };
   }, [aiEnabled, baseTracks, insights.store]);
 
-  const progress = useMemo(() => {
-    const keys = new Set(baseTracks.map(trackKey));
-    let done = 0;
-    let failed = 0;
-    for (const k of keys) {
-      const e = queue.store[k];
-      if (!e || e.v !== MATCHER_VERSION || !brands.every((b) => e[b])) continue;
-      done++;
-      if (brands.some((b) => e[b]?.error && !e[b]?.best)) failed++;
-    }
-    return { done, failed, total: keys.size };
-  }, [baseTracks, queue.store, brands]);
+  const matchCounts = useMemo(
+    () => countMatches(baseTracks, brands, viewBrands, queue.store, overrides),
+    [baseTracks, brands, viewBrands, queue.store, overrides],
+  );
+  const searchingTrack = useMemo(
+    () => (queue.searching.size > 0 ? baseTracks.find((track) => queue.searching.has(trackKey(track))) : undefined),
+    [baseTracks, queue.searching],
+  );
 
   const pickRandom = () => {
     const now = Date.now();
@@ -380,6 +375,11 @@ export default function TjifyApp() {
 
         {showList && (
           <>
+            {/* 휴대폰 첫 화면에서도 번호를 찾고 있는지 보이게 목록 맨 위에 둔다 */}
+            <MatchProgress counts={matchCounts} current={searchingTrack} running={queue.running} error={queue.error} />
+            {insightProgress && insightProgress.total > 0 && (
+              <InsightStatus t={t} done={insightProgress.done} total={insightProgress.total} error={insights.error} />
+            )}
             {(library.tracks.length > 0 || library.status === "loading") && (
               <Toolbar
                 t={t}
@@ -390,6 +390,8 @@ export default function TjifyApp() {
                 musicOnly={prefs.musicOnly}
                 sort={prefs.sort}
                 showMusicFilter={Boolean(libKey?.startsWith("youtube"))}
+                shown={rows.length}
+                total={baseTracks.length}
                 onRandom={pickRandom}
               />
             )}
@@ -413,10 +415,6 @@ export default function TjifyApp() {
                 )}
               </>
             )}
-            <MatchProgress done={progress.done} failed={progress.failed} total={progress.total} running={queue.running} error={queue.error} />
-            {insightProgress && insightProgress.total > 0 && (
-              <InsightStatus t={t} done={insightProgress.done} total={insightProgress.total} error={insights.error} />
-            )}
             {rows.length === 0 && library.status === "done" && (
               <p className="py-10 text-center text-muted">{baseTracks.length === 0 ? t("list.noSongs") : t("list.noMatch")}</p>
             )}
@@ -425,6 +423,7 @@ export default function TjifyApp() {
               tracks={rows}
               brands={viewBrands}
               store={queue.store}
+              searching={queue.searching}
               overrides={overrides}
               sung={sung}
               meta={metaByKey}
@@ -453,6 +452,7 @@ export default function TjifyApp() {
           track={selected}
           brands={viewBrands}
           store={queue.store}
+          searching={queue.searching}
           overrides={overrides}
           sung={sung}
           meta={metaByKey.get(trackKey(selected))}
@@ -467,6 +467,7 @@ export default function TjifyApp() {
           poolSize={random.pool}
           brands={viewBrands}
           store={queue.store}
+          searching={queue.searching}
           overrides={overrides}
           meta={random.track ? metaByKey.get(trackKey(random.track)) : undefined}
           onReroll={pickRandom}
@@ -525,9 +526,12 @@ function Toolbar(props: {
   musicOnly: boolean;
   sort: SortMode;
   showMusicFilter: boolean;
+  /** 찾기·필터를 거쳐 목록에 보이는 곡 수 */
+  shown: number;
+  total: number;
   onRandom(): void;
 }) {
-  const { t } = props;
+  const { t, shown, total } = props;
   return (
     <div className="toolbar flex flex-col gap-2">
       <div className="flex gap-2">
@@ -558,22 +562,27 @@ function Toolbar(props: {
             {t("toolbar.musicOnly")}
           </label>
         )}
-        <label className="ml-auto flex items-center gap-1.5">
-          {t("toolbar.sort")}
-          <select
-            value={props.sort}
-            onChange={(e) => updatePrefs({ sort: e.target.value as SortMode })}
-            className="rounded-lg border border-line bg-surface px-2 py-1 text-ink"
-          >
-            <option value="default">{t("sort.default")}</option>
-            <option value="title">{t("sort.title")}</option>
-            <option value="artist">{t("sort.artist")}</option>
-            <option value="easy">{t("sort.easy")}</option>
-            <option value="hard">{t("sort.hard")}</option>
-            <option value="popular">{t("sort.popular")}</option>
-            <option value="niche">{t("sort.niche")}</option>
-          </select>
-        </label>
+        <div className="flex flex-1 items-center justify-between gap-3 sm:justify-end">
+          <span role="status" className={shown < total ? "text-ink" : undefined}>
+            {shown < total ? t("toolbar.shown", { shown, total }) : t("common.songs", { n: total })}
+          </span>
+          <label className="flex items-center gap-1.5">
+            {t("toolbar.sort")}
+            <select
+              value={props.sort}
+              onChange={(e) => updatePrefs({ sort: e.target.value as SortMode })}
+              className="rounded-lg border border-line bg-surface px-2 py-1 text-ink"
+            >
+              <option value="default">{t("sort.default")}</option>
+              <option value="title">{t("sort.title")}</option>
+              <option value="artist">{t("sort.artist")}</option>
+              <option value="easy">{t("sort.easy")}</option>
+              <option value="hard">{t("sort.hard")}</option>
+              <option value="popular">{t("sort.popular")}</option>
+              <option value="niche">{t("sort.niche")}</option>
+            </select>
+          </label>
+        </div>
       </div>
     </div>
   );

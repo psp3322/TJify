@@ -9,7 +9,7 @@ export function createCircuit(name: string | (() => string), threshold = 6, cool
   let failures = 0;
   let openUntil = 0;
 
-  return async function run<T>(task: () => Promise<T>): Promise<T> {
+  async function run<T>(task: () => Promise<T>): Promise<T> {
     if (Date.now() < openUntil) {
       throw new UpstreamError(t("error.circuit", { name: typeof name === "function" ? name() : name }), 503);
     }
@@ -29,5 +29,13 @@ export function createCircuit(name: string | (() => string), threshold = 6, cool
       }
       throw error;
     }
+  }
+
+  /** 차단을 풀어 다음 요청부터 다시 보내 본다 */
+  const reset = () => {
+    failures = 0;
+    openUntil = 0;
   };
+
+  return Object.assign(run, { reset });
 }
