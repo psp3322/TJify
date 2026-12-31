@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #0b0b12;
-  --color-surface: #14141d;
-  --color-surface-2: #1d1d2a;
-  --color-line: #2b2b3d;
+  --color-bg: #030303;
+  --color-surface: #101011;
+  --color-surface-2: #202022;
+  --color-line: #414145;
   --color-ink: #ececf3;
-  --color-muted: #9b9bb4;
+  --color-muted: #b7b7bc;
   --color-tj: #62d4ff;
   --color-ky: #ffc65e;
-  --color-accent: #ff5fa8;
+  --color-accent: #ff785b;
   --color-ok: #4ade80;
   --color-warn: #fbbf24;
   --color-danger: #f87171;
@@ -67,4 +67,169 @@ dialog[open] {
   dialog[open] {
     animation: none;
   }
+}
+
+/* The case and its physical buttons share a two-pixel bevel. */
+:root {
+  --chrome: linear-gradient(#efefeb, #bebec0 80%);
+  --raised: inset 2px 2px #fff, inset -2px -2px #77777b, 1px 1px #000;
+  --inset: inset 2px 2px #161616, inset -2px -2px #fff;
+  --display: "Courier New", monospace;
+}
+body { background: #030303; }
+button, summary, select { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 2px solid #00caff !important; outline-offset: 2px; }
+[class*="rounded-"] { border-radius: 2px; }
+.player {
+  background: #bdbdbf;
+  padding: 6px;
+  box-shadow: var(--raised);
+  color: #101010;
+}
+.title-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 900 14px/20px var(--display);
+  letter-spacing: .09em;
+  padding: 0 2px 5px;
+}
+.title-strip span {
+  flex: 1;
+  height: 13px;
+  background: repeating-linear-gradient(#666 0 1px,#fff 1px 2px,transparent 2px 4px);
+}
+.print-cover {
+  isolation: isolate;
+  position: relative;
+  background: #000;
+  overflow: hidden;
+  container-type: inline-size;
+  aspect-ratio: 2.85;
+  color: #fffdf4;
+}
+.print-cover canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  z-index: -1;
+}
+.cover-copy { position: absolute; bottom: 12%; left: 4%; width: 64%; }
+.cover-label {
+  display: inline-block;
+  padding: 3px 5px;
+  color: #fff;
+  font: bold clamp(10px,1.55cqw,14px)/1.1 var(--display);
+  letter-spacing: .09em;
+  background: #000;
+}
+.cover-copy h1, .mini-cover {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 10cqw;
+  letter-spacing: -.082em;
+  line-height: 1.11;
+  font-weight: 900;
+  margin-left: -.045em;
+  text-shadow: 2px 2px #000;
+}
+.cover-copy h1 span, .mini-cover span { color: #ff622b; }
+.cover-copy p { font-size: clamp(12px,2.3cqw,20px); font-weight: 600; letter-spacing: -.035em; margin-top: .36em; }
+.mini-cover {
+  display: block;
+  font-size: 34px;
+  margin: 0;
+  padding: 8px 14px;
+  color: white;
+  background: radial-gradient(#000 1.5px, transparent 1.6px) 0 0 / 5px 5px,
+    linear-gradient(105deg,#000 35%,#9144ff,#03bcff,#ff5b2b);
+}
+.controls { padding-top: 6px; }
+.levels {
+  display: flex;
+  align-items: end;
+  flex: 1;
+  min-width: 54px;
+  height: 35px;
+  padding: 5px 6px;
+  gap: 2px;
+  background: #111;
+  box-shadow: var(--inset);
+}
+.levels i {
+  flex: 1;
+  background: repeating-linear-gradient(transparent 0 2px,#101010 2px 3px),linear-gradient(to top,#00aeff 35%,#ac68fb 65%,#ff693b 90%) bottom / 100% 24px;
+}
+.controls [role=radiogroup] { border: none; padding: 0; gap: 3px; }
+.controls button, .source-tabs button, .import-panel form button, .demo-controls button, .toolbar button, .toolbar select {
+  background: var(--chrome);
+  color: #121212;
+  box-shadow: var(--raised);
+  border: 1px solid #131313;
+  font-weight: 700;
+  min-height: 36px;
+  border-radius: 0;
+}
+.controls button { padding: 4px 13px; font-size: 13px; }
+.controls button[aria-checked=true], .source-tabs button[aria-selected=true], .demo-controls button[aria-pressed=true] {
+  background: #94dbff;
+  box-shadow: var(--inset);
+}
+.source-tabs button { flex: 1; min-height: 42px; }
+.source-tabs button:before { content: "▪"; margin-right: 7px; }
+.source-tabs button[aria-selected=true]:before { content: "▶"; font-size: 11px; }
+.deck > nav { margin-bottom: -10px; }
+.import-panel {
+  padding: clamp(12px, 3vw, 24px);
+  background: #101011;
+  border: 1px solid #555;
+}
+.import-panel input, .toolbar input[type=search], textarea {
+  border-radius: 0;
+  border: 1px solid #6b6b6b;
+  background: #030303;
+  font-size: 16px;
+  color: #b3e9ff;
+  box-shadow: inset 1px 1px #000;
+}
+.import-panel form button { padding: 0 20px; background: #ff764d; box-shadow: inset 2px 2px #ffb994,inset -2px -2px #993712; }
+.import-panel form button span { font-size: 11px; }
+.services { display: grid; gap: 8px; }
+.services li { display: grid; grid-template-columns: 86px 1fr; align-items: baseline; font-size: 13px; color: #c1c1c5; }
+.services b { font-family: var(--display); color: #34dc94; }
+.services li + li b { color: #ff795a; }
+.utilities { display: flex; align-items: start; gap: 10px; }
+.utilities details { flex: 1; }
+.utilities details[open] + a { display: none; }
+.demo-link { color: #88d9ff; padding: 12px 5px; font-size: 14px; }
+.num { font-family: var(--display); }
+.toolbar select { color-scheme: light; }
+#about-title { font: bold 16px var(--display); color: #fff; }
+#about-title::before { content: "▚▚▚ "; color: #b177ff; }
+.deck > section { margin-top: 12px; }
+:is(.controls,.source-tabs,.demo-controls,.import-panel form,.toolbar) button:active { box-shadow: var(--inset); }
+@media (max-width: 580px) {
+  .deck { padding-top: 12px; gap: 12px; }
+  .deck > nav { margin-bottom: -7px; }
+  .print-cover { aspect-ratio: 1.83; }
+  .cover-copy { bottom: 15%; }
+  .cover-copy h1 { font-size: 10.4cqw; }
+  .cover-copy p { max-width: 90%; font-size: clamp(12px,3.5cqw,16px); }
+  .controls button { padding-inline: 9px; }
+  .levels { gap: 1px; }
+  .services li { grid-template-columns: 66px 1fr; font-size: 12px; }
+  .import-panel form button { padding-inline: 10px; }
+  .import-panel input { padding-inline: 8px; }
+  .import-panel input::placeholder { font-size: 13px; }
+  .source-tabs button { padding-inline: 7px; font-size: 13px; }
+  .deck main ul > li > button > .size-11:first-child { display: none; }
+}
+.demo-controls { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+@media (min-width: 590px) {
+  .demo-controls { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}
+@media (max-width: 365px) {
+  .utilities summary, .demo-link { font-size: 12px; padding-inline: 7px; }
+  .cover-copy p { max-width: 100%; font-size: 11px; }
 }

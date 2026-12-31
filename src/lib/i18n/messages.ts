@@ -1,6 +1,6 @@
 /** 한국어 문구. 키를 더하면 아래 영어 문구에도 같은 키를 넣어야 한다 (타입 검사가 잡아 준다) */
 export const ko = {
-  "site.tagline": "노래방 갈 때마다 같은 노래만 부르지 않게, 내 Spotify·YouTube 음악에서 부를 노래를 찾아 주는 사이트",
+  "site.tagline": "플레이리스트로 노래방 번호 찾기",
   "lang.switch": "EN",
   "lang.switchAria": "Switch to English",
 
@@ -24,16 +24,13 @@ export const ko = {
   "login.network": "로그인 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.",
   "login.failed": "연결에 실패했어요. 다시 시도해 주세요.",
 
-  "hero.line1": "플레이리스트 링크만 넣으면",
-  "hero.line2": "노래방 번호를 찾아 드려요.",
-  "hero.sub": "TJ·금영 번호와 함께 곡마다 난이도, 다 같이 부를 수 있는 곡인지도 보여 줘요.",
 
   "link.placeholder": "플레이리스트 링크 붙여넣기",
   "link.aria": "플레이리스트 링크",
   "link.submit": "가져오기",
   "link.youtubeWithKey": "YouTube·YouTube Music 공개 재생목록은 로그인 없이 가져와요.",
   "link.youtubeConnected": "YouTube 재생목록은 연결한 계정으로 가져와요.",
-  "link.youtubeNeedKey": "YouTube 재생목록을 가져오려면 {connect}[설정]에 YouTube API 키를 넣어 주세요. 키가 없으면 곡 목록을 붙여넣기로 넣어도 돼요.",
+  "link.youtubeNeedKey": "{connect}[설정]에 YouTube API 키를 넣어 주세요.",
   "link.youtubeOrConnect": "위에서 YouTube를 연결하거나 ",
   "link.spotifyConfigured": "Spotify 플레이리스트는 Spotify를 연결한 계정이 만들었거나 공동 작업 중인 것만 가져올 수 있어요 (Spotify 정책).",
   "link.spotifyNoLogin": "Spotify 플레이리스트는 이 사이트에서 로그인 없이 직접 읽을 수 없어요. 링크를 넣고 CSV 또는 저장한 미리보기 HTML을 선택하세요.",
@@ -98,7 +95,7 @@ export const ko = {
   "insight.progress": "난이도·대중성 살펴보는 중 {done}/{total}",
   "library.loading": "곡 목록 불러오는 중… {count}",
   "library.reload": "다시 불러오기",
-  "library.embedHint": "Spotify 공개 링크는 로그인 없이 가져와요. 목록 ID를 미리보기 서버에 보내며 일부 곡이 빠질 수 있어요.",
+  "library.embedHint": "공개 링크로 가져와요. 미리보기에 없는 곡은 빠질 수 있어요.",
   "library.embedFailed": "Spotify 미리보기를 읽지 못했어요. 공개 링크인지 확인하거나 CSV를 선택하세요.",
   "library.partial": "공개 미리보기에서 {n}곡을 찾았어요. 일부 곡이 빠질 수 있어요. 전체 목록이 있다면 CSV로 교체하세요.",
   "library.imported": "중복을 제외하고 {n}곡을 가져왔어요.",
@@ -280,7 +277,7 @@ export const ko = {
 export type MessageKey = keyof typeof ko;
 
 export const en: Record<MessageKey, string> = {
-  "site.tagline": "Find songs to sing from your own Spotify and YouTube music, so you don't end up singing the same song every time.",
+  "site.tagline": "Find karaoke numbers for your playlists",
   "lang.switch": "한국어",
   "lang.switchAria": "한국어로 보기",
 
@@ -304,9 +301,6 @@ export const en: Record<MessageKey, string> = {
   "login.network": "Couldn't reach the sign-in server. Please try again in a moment.",
   "login.failed": "Couldn't connect. Please try again.",
 
-  "hero.line1": "Paste a playlist link",
-  "hero.line2": "and get karaoke numbers.",
-  "hero.sub": "Along with TJ and KY numbers, you'll see how hard each song is and whether everyone can sing along.",
 
   "link.placeholder": "Paste a playlist link",
   "link.aria": "Playlist link",

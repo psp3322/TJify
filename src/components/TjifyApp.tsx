@@ -34,6 +34,8 @@ import { SITE_NAME } from "@/lib/site";
 import { compact } from "@/lib/text/normalize";
 import { parsePastedList } from "@/lib/text/paste-import";
 import { BRANDS, type Brand, type Track } from "@/lib/types";
+import Link from "next/link";
+import { BitmapCover } from "./BitmapCover";
 import { AboutSection } from "./AboutSection";
 import { ConnectBar } from "./ConnectBar";
 import { LinkImport } from "./LinkImport";
@@ -271,19 +273,24 @@ export default function TjifyApp() {
       ? { tone: "ok" as const, text: t("notice.connected", { provider: providerName(justConnected) }) }
       : null;
 
+
   const anyConnected = connected.spotify || connected.youtube;
   const showList = libKey !== null;
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-5 px-4 pt-6 pb-16">
-      <header className="flex flex-wrap items-start gap-3">
-        <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
-          <h1 className="text-2xl font-black tracking-tight">
-            {SITE_NAME}<span className="text-accent">.</span>
-          </h1>
-          <p className="text-sm text-muted">{t("site.tagline")}</p>
-        </div>
-        <div className="flex items-center gap-2">
+    <div className="deck mx-auto flex min-h-dvh w-full max-w-4xl flex-col gap-4 px-3 pt-5 pb-16 sm:px-6">
+      <header className="player">
+        <div className="title-strip"><span aria-hidden />{SITE_NAME.toUpperCase()}<span aria-hidden /></div>
+        {showList || tab !== "link" ? (
+          <Link href="/" onClick={() => setTabChoice("link")} className="mini-cover">
+            {SITE_NAME}<span>.</span>
+          </Link>
+        ) : <BitmapCover caption={t("site.tagline")} />}
+        <div className="controls flex flex-wrap items-center gap-1">
+          <div className="levels" aria-hidden>
+            {[2,4,7,5,3,4,2,5,8,6,3,5,6,4,3,1,4,6,5,2,4,7,4,2].map((n,i) =>
+              <i key={i} style={{ height: n * 3 }} />)}
+          </div>
           <BrandToggle t={t} value={prefs.brandView} brands={brands} onChange={(brandView) => updatePrefs({ brandView })} />
           <LangToggle t={t} lang={lang} />
         </div>
@@ -314,7 +321,7 @@ export default function TjifyApp() {
 
       {(configured.spotify || configured.youtube) && <ConnectBar session={s} onDisconnect={disconnect} />}
 
-      <nav aria-label={t("tab.navAria")}>
+      <nav className="source-tabs" aria-label={t("tab.navAria")}>
         <div className="flex flex-wrap gap-1.5" role="tablist">
           {tabs.map((item) => (
             <button
@@ -336,16 +343,6 @@ export default function TjifyApp() {
       <main className="flex flex-col gap-4">
         {tab === "link" && (
           <>
-            {!activeLink && !anyConnected && (
-              <div className="space-y-1">
-                <p className="text-lg font-bold leading-snug">
-                  {t("hero.line1")}
-                  <br />
-                  {t("hero.line2")}
-                </p>
-                <p className="text-sm text-muted">{t("hero.sub")}</p>
-              </div>
-            )}
             <LinkImport session={s} onImport={openLink} />
             {activeLink && (
               <LinkHeader
@@ -437,7 +434,10 @@ export default function TjifyApp() {
         )}
       </main>
 
-      <SettingsPanel />
+      <div className="utilities">
+        <SettingsPanel />
+        <Link className="demo-link" href="/demo/">{lang === "ko" ? "예시 곡 보기" : "Try sample songs"} ↗</Link>
+      </div>
 
       <AboutSection aiEnabled={aiEnabled} />
 
@@ -529,7 +529,7 @@ function Toolbar(props: {
 }) {
   const { t } = props;
   return (
-    <div className="flex flex-col gap-2">
+    <div className="toolbar flex flex-col gap-2">
       <div className="flex gap-2">
         <input
           type="search"

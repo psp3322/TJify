@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { BitmapCover } from "@/components/BitmapCover";
 import { SongBadges } from "@/components/SongBadges";
 import { songMeta, sortByMeta, type SongMeta } from "@/lib/client/song-meta";
 import { useT } from "@/lib/i18n/react";
-import { SITE_NAME } from "@/lib/site";
+
 import { trackKey } from "@/lib/track-key";
 import type { Track } from "@/lib/types";
 
@@ -36,12 +37,12 @@ export default function Demo() {
   return (
     <main className="mx-auto max-w-xl space-y-5 px-5 py-8">
       <header className="space-y-2">
-        <h1 className="text-2xl font-black">{SITE_NAME}<span className="text-accent">.</span></h1>
+        <BitmapCover caption={t("site.tagline")} />
         <p className="text-sm text-muted">{lang === "ko"
           ? "가상 곡과 예시 점수로 정렬을 바꿔 보세요. Nicheness가 높을수록 취향을 타는 곡이에요."
           : "Try sorting these fictional songs and sample scores. Higher Nicheness means a narrower audience."}</p>
       </header>
-      <div className="flex flex-wrap gap-2">
+      <div className="demo-controls flex flex-wrap gap-2">
         {modes.map((value) => (
           <button key={value} type="button" aria-pressed={mode === value} onClick={() => setMode(value)}
             className="rounded-full bg-surface-2 px-3 py-2 text-sm aria-pressed:bg-ink aria-pressed:text-bg">

@@ -52,7 +52,7 @@ export function LinkImport({ session, onImport }: Props) {
   const spotifyNote = !session ? null : spotifyPreviewBase() !== null ? t("library.embedHint") : session.spotify.configured ? t("link.spotifyConfigured") : t("link.spotifyNoLogin");
 
   return (
-    <div className="space-y-3 rounded-2xl border border-line bg-surface p-4">
+    <div className="import-panel space-y-4">
       <form onSubmit={submit} className="flex gap-2">
         <input
           // type="url"이면 브라우저가 spotify:playlist:… 나 주소 없는 ID를 막아서 text로 둔다
@@ -71,14 +71,14 @@ export function LinkImport({ session, onImport }: Props) {
           className="min-w-0 flex-1 rounded-xl border border-line bg-surface-2 px-3 py-2.5 text-sm outline-none focus:border-muted"
         />
         <button type="submit" className="shrink-0 rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-bg hover:brightness-95">
-          {t("link.submit")}
+          <span aria-hidden>▶ </span>{t("link.submit")}
         </button>
       </form>
       {error && <p className="text-sm text-danger">{t(LINK_ERROR_KEYS[error])}</p>}
 
-      <ul className="space-y-1 text-xs text-muted">
-        {youtubeNote && <li>{youtubeNote}</li>}
-        {spotifyNote && <li>{spotifyNote}</li>}
+      <ul className="services">
+        {spotifyNote && <li><b>Spotify</b><span>{spotifyNote}</span></li>}
+        {youtubeNote && <li><b>YouTube</b><span>{youtubeNote}</span></li>}
       </ul>
 
       {history.length > 0 && (
