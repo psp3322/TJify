@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { MATCH_CONCURRENCY } from "@/lib/constants";
 import { t } from "@/lib/i18n";
-import { resetKaraokeCircuit } from "@/lib/karaoke/providers";
+import { retryKaraokeServer } from "@/lib/karaoke/providers";
 import { matchTrack } from "@/lib/karaoke/service";
 import type { Brand, MatchRequestItem, Track } from "@/lib/types";
 import { dropErrors, isFresh, mergeResults, pruneStore, trackKey, type MatchStore } from "./match-store";
@@ -92,7 +92,7 @@ class MatchQueue {
     for (const key of [...this.attempted]) {
       if (!isFresh(this.store[key], this.brands)) this.attempted.delete(key);
     }
-    resetKaraokeCircuit();
+    retryKaraokeServer();
     this.resume();
   }
 

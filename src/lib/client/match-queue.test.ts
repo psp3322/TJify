@@ -4,7 +4,7 @@ import type { BrandMatch, MatchRequestItem, MatchResult, Track } from "@/lib/typ
 import { STORAGE_KEYS } from "./storage";
 
 const service = vi.hoisted(() => ({ matchTrack: vi.fn<(item: MatchRequestItem) => Promise<MatchResult>>() }));
-const providers = vi.hoisted(() => ({ resetKaraokeCircuit: vi.fn() }));
+const providers = vi.hoisted(() => ({ retryKaraokeServer: vi.fn() }));
 vi.mock("@/lib/karaoke/service", () => service);
 vi.mock("@/lib/karaoke/providers", () => providers);
 
@@ -40,7 +40,7 @@ beforeEach(() => {
   saved = new Map();
   service.matchTrack.mockReset();
   service.matchTrack.mockImplementation((item) => new Promise((resolve) => waiting.set(item.key, (r) => resolve({ key: item.key, ...r }))));
-  providers.resetKaraokeCircuit.mockReset();
+  providers.retryKaraokeServer.mockReset();
   vi.stubGlobal("window", { localStorage: { getItem: (k: string) => saved.get(k) ?? null, setItem: (k: string, v: string) => saved.set(k, v) } });
 });
 
@@ -92,7 +92,7 @@ it("다시 시도하면 오류였던 브랜드만 비우고 바로 다시 찾는
   expect(queue.getSnapshot().searching.size).toBe(0);
 
   queue.retryFailed();
-  expect(providers.resetKaraokeCircuit).toHaveBeenCalledOnce();
+  expect(providers.retryKaraokeServer).toHaveBeenCalledOnce();
   expect(queue.getSnapshot().store[key(0)].tj?.best?.no).toBe("1");
   expect(queue.getSnapshot().store[key(0)].ky).toBeUndefined();
   expect(queue.getSnapshot().searching.has(key(0))).toBe(true);

@@ -31,11 +31,11 @@ export function createCircuit(name: string | (() => string), threshold = 6, cool
     }
   }
 
-  /** 차단을 풀어 다음 요청부터 다시 보내 본다 */
-  const reset = () => {
-    failures = 0;
+  /** 쉬는 중이어도 다음 요청부터 다시 보내 본다. 아직 장애라서 하나라도 실패하면 곧바로 다시 쉰다 */
+  const halfOpen = () => {
+    failures = threshold - 1;
     openUntil = 0;
   };
 
-  return Object.assign(run, { reset });
+  return Object.assign(run, { halfOpen });
 }

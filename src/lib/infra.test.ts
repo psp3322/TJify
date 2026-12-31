@@ -59,11 +59,17 @@ describe("createCircuit", () => {
     expect(failing).toHaveBeenCalledTimes(2);
   });
 
-  it("reset하면 쉬는 중이어도 바로 다시 요청한다", async () => {
-    const run = createCircuit("테스트", 1, 60_000);
-    await expect(run(async () => Promise.reject(new UpstreamError("down", 503)))).rejects.toThrow("down");
-    await expect(run(async () => "ok")).rejects.toThrow("쉬는 중");
-    run.reset();
+  it("halfOpen이면 쉬는 중이어도 다시 요청하고, 또 실패하면 곧바로 쉰다", async () => {
+    const run = createCircuit("테스트", 2, 60_000);
+    const down = async () => Promise.reject(new UpstreamError("down", 503));
+    await expect(run(down)).rejects.toThrow("down");
+    await expect(run(down)).rejects.toThrow("down");
+    run.halfOpen();
+    await expect(run(down)).rejects.toThrow("down");
+    await expect(run(down)).rejects.toThrow("쉬는 중");
+    run.halfOpen();
+    await expect(run(async () => "ok")).resolves.toBe("ok");
+    await expect(run(down)).rejects.toThrow("down");
     await expect(run(async () => "ok")).resolves.toBe("ok");
   });
 

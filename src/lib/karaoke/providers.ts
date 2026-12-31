@@ -18,8 +18,8 @@ const ttl = (songs: KaraokeSong[]) => (songs.length > 0 ? 12 * HOUR : 1 * HOUR);
 const limit = createLimiter(4);
 const circuit = createCircuit(() => t("target.karaokeServer"));
 
-/** 계속 실패해서 요청을 쉬는 중이어도 다음 검색부터 다시 보낸다 */
-export const resetKaraokeCircuit = () => circuit.reset();
+/** 계속 실패해서 요청을 쉬는 중이어도 다음 검색은 보내 본다 */
+export const retryKaraokeServer = () => circuit.halfOpen();
 
 const NON_WORD = /[^\p{L}\p{N}]+/gu;
 
@@ -27,7 +27,8 @@ function cacheKey(...parts: string[]): string {
   return parts.map((p) => p.normalize("NFKC").toLowerCase().replace(/\s+/g, "")).join("|");
 }
 
-const manana = (kind: MananaSearchKind, query: string, brand: Brand) => circuit(() => limit(() => searchManana(kind, query, brand)));
+/** 쉬는 중인지는 차례가 왔을 때 확인한다. 줄을 서기 전에 확인하면 장애가 난 뒤에도 기다리던 요청이 모두 나간다 */
+const manana = (kind: MananaSearchKind, query: string, brand: Brand) => limit(() => circuit(() => searchManana(kind, query, brand)));
 
 async function byTitle(brand: Brand, query: string): Promise<KaraokeSong[]> {
   const songs = await manana("song", query, brand);
