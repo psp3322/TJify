@@ -45,6 +45,14 @@ export function MatchProgress({ counts, current, running, error }: Props) {
   }
 
   const failedText = failed > 0 && <span className="text-danger">{t("match.failed", { n: failed })}</span>;
+  const now =
+    searching &&
+    (slow ? (
+      <span className="text-warn">{t("match.slow")}</span>
+    ) : (
+      current && <span className="min-w-0 flex-1 truncate">{t("match.now", { title: [current.title, ...current.artists.slice(0, 1)].join(" · ") })}</span>
+    ));
+  const tally = found + none > 0 && <span className="shrink-0">{t("match.counts", { found, none })}</span>;
 
   return (
     <div className="match-status space-y-2">
@@ -80,17 +88,12 @@ export function MatchProgress({ counts, current, running, error }: Props) {
         </div>
       )}
 
-      <div className="flex flex-wrap justify-between gap-x-3 text-xs text-muted">
-        {searching &&
-          (slow ? (
-            <span className="text-warn">{t("match.slow")}</span>
-          ) : (
-            current && (
-              <span className="min-w-0 flex-1 truncate">{t("match.now", { title: [current.title, ...current.artists.slice(0, 1)].join(" · ") })}</span>
-            )
-          ))}
-        {found + none > 0 && <span className="shrink-0">{t("match.counts", { found, none })}</span>}
-      </div>
+      {(now || tally) && (
+        <div className="flex flex-wrap justify-between gap-x-3 text-xs text-muted">
+          {now}
+          {tally}
+        </div>
+      )}
 
       {!finished && failed > 0 && (
         <div className="flex items-center justify-between gap-3 text-xs">
