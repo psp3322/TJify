@@ -69,7 +69,7 @@ export function normalizeSpotifyTrack(t: SpotifyTrackObject | null | undefined):
 }
 
 export function normalizeSpotifyItems(items: SpotifyItem[] | undefined): Track[] {
-  return (items ?? []).map((it) => normalizeSpotifyTrack(it.item ?? it.track)).filter((t): t is Track => t !== null);
+  return (items ?? []).map((it) => normalizeSpotifyTrack(it?.item ?? it?.track)).filter((t): t is Track => t !== null);
 }
 
 async function spotifyGet<T>(token: string, path: string, params: Record<string, string> = {}): Promise<T> {
@@ -88,6 +88,15 @@ async function spotifyGet<T>(token: string, path: string, params: Record<string,
   }
   if (!res.ok) throw new UpstreamError(t("error.spotifyHttp", { status: res.status }), res.status);
   return (await res.json()) as T;
+}
+
+/** Only use the numeric offset. Never forward a bearer token to a URL from a response. */
+function nextOffset(page: Paging<unknown>, offset: number): string | null {
+  if (!page.next) return null;
+  const raw = new URL(page.next, API).searchParams.get("offset");
+  const next = raw === null ? offset + (page.items?.length ?? 0) : Number(raw);
+  if (!Number.isSafeInteger(next) || next <= offset) throw new UpstreamError(t("library.stalled"));
+  return String(next);
 }
 
 function offsetFrom(cursor: string | null): number {
@@ -109,14 +118,15 @@ export async function fetchLikedTracks(token: string, cursor: string | null): Pr
   const page = await spotifyGet<Paging<SpotifyItem>>(token, "/me/tracks", { limit: String(PAGE), offset: String(offset) });
   return {
     tracks: normalizeSpotifyItems(page.items),
-    next: page.next ? String(offset + PAGE) : null,
+    next: nextOffset(page, offset),
     total: page.total,
   };
 }
 
 export async function fetchPlaylists(token: string): Promise<PlaylistSummary[]> {
   const out: PlaylistSummary[] = [];
-  for (let offset = 0; offset < 500; offset += PAGE) {
+  let offset = 0;
+  while (true) {
     const page = await spotifyGet<Paging<SpotifyPlaylist | null>>(token, "/me/playlists", { limit: String(PAGE), offset: String(offset) });
     for (const p of page.items ?? []) {
       if (!p?.id) continue;
@@ -128,7 +138,9 @@ export async function fetchPlaylists(token: string): Promise<PlaylistSummary[]> 
         owner: p.owner?.display_name ?? undefined,
       });
     }
-    if (!page.next) break;
+    const next = nextOffset(page, offset);
+    if (!next) break;
+    offset = Number(next);
   }
   return out;
 }
@@ -160,7 +172,7 @@ export async function fetchPlaylistTracks(token: string, playlistId: string, cur
   }
   return {
     tracks: normalizeSpotifyItems(page.items),
-    next: page.next ? String(offset + PAGE) : null,
+    next: nextOffset(page, offset),
     total: page.total,
   };
 }

@@ -34,7 +34,7 @@ interface Row {
 const TITLE_HEADER = /^(track\s*name|title|song|곡\s*명|곡\s*제목|제목|노래)$/i;
 const ARTIST_HEADER = /^(artist\s*name\(s\)|artist\s*names?|artists?|가수|아티스트)$/i;
 
-function looksLikeCsv(text: string): boolean {
+export function looksLikeCsv(text: string): boolean {
   const header = parseCsv(text.split(/\r?\n/, 1)[0] ?? "")[0] ?? [];
   return header.some((h) => TITLE_HEADER.test(h.trim())) && header.some((h) => ARTIST_HEADER.test(h.trim()));
 }

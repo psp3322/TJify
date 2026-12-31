@@ -42,6 +42,7 @@ import { PastePanel } from "./PastePanel";
 import { forgetPlaylists, PlaylistPicker, type PlaylistSelection } from "./PlaylistPicker";
 import { RandomPick } from "./RandomPick";
 import { SettingsPanel } from "./SettingsPanel";
+import { SpotifyFile } from "./SpotifyFile";
 import { TrackList } from "./TrackList";
 import { TrackSheet } from "./TrackSheet";
 
@@ -257,6 +258,7 @@ export default function TjifyApp() {
   const disconnect = (provider: "spotify" | "google") => {
     disconnectAccount(provider);
     libraryStore.forget(provider === "spotify" ? "spotify:" : "youtube:");
+    if (provider === "spotify") libraryStore.forget("link:spotify:");
     forgetPlaylists(provider === "spotify" ? "spotify" : "youtube");
     if (playlist && (playlist.source === "spotify") === (provider === "spotify")) setPlaylist(null);
   };
@@ -399,8 +401,20 @@ export default function TjifyApp() {
               loaded={library.tracks.length}
               total={library.total}
               error={library.error}
-              onRetry={() => libKey && libraryStore.load(libKey, true)}
+              onRetry={() => libKey && libraryStore.load(libKey, true, true)}
             />
+            {tab === "link" && activeLink?.source === "spotify" && libKey && (
+              <>
+                {library.status === "done" && (
+                  <p className="text-sm text-muted">
+                    {t(library.preview ? "library.partial" : "library.imported", { n: library.tracks.length })}
+                  </p>
+                )}
+                {(library.preview || library.status === "error") && (
+                  <SpotifyFile key={libKey} id={activeLink.id} libraryKey={libKey} />
+                )}
+              </>
+            )}
             <MatchProgress done={progress.done} failed={progress.failed} total={progress.total} running={queue.running} error={queue.error} />
             {insightProgress && insightProgress.total > 0 && (
               <InsightStatus t={t} done={insightProgress.done} total={insightProgress.total} error={insights.error} />

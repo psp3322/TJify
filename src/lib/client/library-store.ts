@@ -13,11 +13,12 @@ export interface LibraryState {
   /** 링크로 가져온 플레이리스트의 제목 */
   title?: string;
   error?: string;
+  preview?: boolean;
+  resume?: string;
 }
 
 const EMPTY: LibraryState = { status: "idle", tracks: [] };
-/** 좋아요 목록이 아주 길 때 끝없이 불러오지 않도록 둔 상한 */
-const MAX_TRACKS = 5000;
+
 
 const states = new Map<string, LibraryState>();
 const listeners = new Set<() => void>();
@@ -38,21 +39,29 @@ export const libraryStore = {
   },
 
   /** 모든 페이지를 차례로 받아 온다. 이미 받는 중이거나 받았으면 아무것도 안 한다 */
-  async load(key: string, force = false) {
+  async load(key: string, force = false, retry = false) {
     const current = states.get(key);
-    if (!force && current && (current.status === "loading" || current.status === "done")) return;
+    if (current?.status === "loading" || (!force && current?.status === "done")) return;
     const loadPage = libraryLoader(key);
     if (!loadPage) return;
 
-    const tracks: Track[] = [];
-    const seen = new Set<string>();
-    let cursor: string | null = null;
-    let total: number | undefined;
-    let title: string | undefined;
-    set(key, { status: "loading", tracks: [] });
+    const saved = retry && current?.resume ? current : undefined;
+    const tracks = [...(saved?.tracks ?? [])];
+    const seen = new Set(tracks.map((track) => track.id));
+    const visited = new Set<string>();
+    let cursor: string | null = saved?.resume ?? null;
+    let total = saved?.total;
+    let title = saved?.title;
+    let preview = false;
+    let active: LibraryState = { status: "loading", tracks: [...tracks], total, title };
+    set(key, active);
     try {
       do {
+        if (cursor) visited.add(cursor);
         const page: TrackPage = await loadPage(cursor);
+        if (states.get(key) !== active) return;
+        if (page.next && visited.has(page.next)) throw new Error(t("library.stalled"));
+        preview = Boolean(page.preview);
         for (const t of page.tracks) {
           if (seen.has(t.id)) continue;
           seen.add(t.id);
@@ -61,12 +70,17 @@ export const libraryStore = {
         total = page.total ?? total;
         title = page.title ?? title;
         cursor = page.next;
-        set(key, { status: "loading", tracks: [...tracks], total, title });
-      } while (cursor && tracks.length < MAX_TRACKS);
-      set(key, { status: "done", tracks, total, title });
+        if (cursor) {
+          active = { status: "loading", tracks: [...tracks], total, title };
+          set(key, active);
+        }
+      } while (cursor);
+      set(key, { status: "done", tracks, total, title, preview });
     } catch (error) {
+      if (states.get(key) !== active) return;
       set(key, {
         status: "error",
+        resume: cursor ?? undefined,
         tracks,
         total,
         title,
@@ -75,8 +89,8 @@ export const libraryStore = {
     }
   },
 
-  setStatic(key: string, tracks: Track[]) {
-    set(key, { status: "done", tracks, total: tracks.length });
+  setStatic(key: string, tracks: Track[], preview = false) {
+    set(key, { status: "done", tracks, total: tracks.length, preview });
   },
 
   forget(prefix: string) {

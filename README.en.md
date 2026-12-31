@@ -36,6 +36,12 @@ Since Spotify's February 2026 policy change, apps in development mode can't read
 
 After importing, the page address becomes `/?import=<playlist link>`. For YouTube playlists, you can send that address to a friend to open the same list.
 
+### Importing more Spotify songs
+
+- When connected, the app follows Spotify pagination until the last page. Duplicate IDs appear once. Retry beside an error resumes the failed page.
+- On GitHub Pages, enter the playlist link and select an Exportify CSV or the saved HTML of its Spotify embed. The replacement is local to the current tab and does not survive a reload or travel with shared links.
+- For a personal server, run `NEXT_PUBLIC_SPOTIFY_EMBED=1 npm run build` then `npm run preview`. If disconnected or denied access on the first page, the server requests the public embed using the playlist ID. The embed may omit tracks or change format. GitHub Pages cannot run this endpoint.
+
 ## How numbers, difficulty and popularity are decided
 
 - **Numbers**: both TJ and KY numbers come from Manana, a public karaoke API used by many karaoke number apps. Spacing, brackets and version tags (`feat.`, `Live` and so on) are ignored, and English and Korean artist names (like "IU" and "아이유") are treated as the same.
@@ -50,7 +56,7 @@ After importing, the page address becomes `/?import=<playlist link>`. For YouTub
 
 ## Privacy
 
-- This site has no server. Karaoke lookups and YouTube, Spotify and AI requests go straight from your browser to those services.
+- The GitHub Pages version has no server. Karaoke lookups and YouTube, Spotify and AI requests go straight from your browser to those services.
 - Connecting an account asks for read access only. Sign-in tokens, API keys you add in settings, found numbers, numbers you picked, your ratings and your singing history are stored only in your browser.
 - Only song titles and artists are sent to the AI. On Gemini's free tier, what you send may be used to improve Google's products.
 

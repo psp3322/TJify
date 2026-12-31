@@ -7,6 +7,7 @@
 export const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "");
 
 export const PUBLIC_CONFIG = {
+  spotifyEmbed: process.env.NEXT_PUBLIC_SPOTIFY_EMBED === "1",
   /** 공개 YouTube 재생목록을 읽는 API 키. Google Cloud에서 이 사이트 주소에서만 쓰이게 제한해 둔다 */
   youtubeApiKey: process.env.NEXT_PUBLIC_YOUTUBE_API_KEY?.trim() ?? "",
   /**

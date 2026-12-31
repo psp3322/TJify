@@ -61,6 +61,7 @@ export interface MatchResult {
 }
 
 export interface TrackPage {
+  preview?: boolean;
   tracks: Track[];
   /** 다음 페이지 커서. 없으면 마지막 페이지 */
   next: string | null;

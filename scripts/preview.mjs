@@ -5,6 +5,7 @@
  *   npm run build && npm run preview
  *   NEXT_PUBLIC_BASE_PATH=/TJify npm run build && NEXT_PUBLIC_BASE_PATH=/TJify npm run preview
  */
+import { readSpotifyEmbed } from "../src/lib/sources/spotify-embed.mjs";
 import { createReadStream, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, resolve, sep } from "node:path";
@@ -39,6 +40,20 @@ function send(res, status, file) {
   createReadStream(file).pipe(res);
 }
 
+async function publicPlaylist(id, res) {
+  try {
+    const response = await fetch(`https://open.spotify.com/embed/playlist/${id}`, {
+      redirect: "error", signal: AbortSignal.timeout(15000),
+    });
+    const page = response.ok && readSpotifyEmbed(await response.text(), id);
+    if (!page) return res.writeHead(404).end();
+    res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "private, max-age=300" });
+    res.end(JSON.stringify(page));
+  } catch {
+    res.writeHead(502).end();
+  }
+}
+
 createServer((req, res) => {
   const { pathname, search } = new URL(req.url ?? "/", "http://localhost");
   if (base && (pathname === "/" || pathname === base)) {
@@ -48,6 +63,8 @@ createServer((req, res) => {
   const notFound = () => (stat(join(root, "404.html")) ? send(res, 404, join(root, "404.html")) : (res.writeHead(404), res.end("Not found")));
   if (base && !pathname.startsWith(`${base}/`)) return notFound();
 
+  const playlist = pathname.slice(base.length).match(/^\/api\/spotify\/([A-Za-z0-9]{22})$/);
+  if (playlist && req.method === "GET") return publicPlaylist(playlist[1], res);
   const target = normalize(join(root, decodeURIComponent(pathname.slice(base.length))));
   if (target !== root && !target.startsWith(root + sep)) return notFound();
   const info = stat(target);

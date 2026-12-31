@@ -1,5 +1,6 @@
 "use client";
 
+import { assetUrl, PUBLIC_CONFIG } from "@/lib/config";
 import { UpstreamError } from "@/lib/http";
 import { t } from "@/lib/i18n";
 import * as spotify from "@/lib/sources/spotify";
@@ -52,6 +53,19 @@ async function youtubeLinkPage(id: string, cursor: string | null): Promise<Track
 }
 
 async function spotifyLinkPage(id: string, cursor: string | null): Promise<TrackPage> {
+  try {
+    return await spotifyAccountPage(id, cursor);
+  } catch (error) {
+    const unavailable = error instanceof LibraryError ||
+      (error instanceof UpstreamError && (error.status === 403 || error.status === 404));
+    if (cursor || !PUBLIC_CONFIG.spotifyEmbed || !unavailable) throw error;
+    const response = await fetch(assetUrl(`/api/spotify/${id}`), { signal: AbortSignal.timeout(20000) });
+    if (!response.ok) throw new UpstreamError(t("library.embedFailed"), response.status);
+    return response.json();
+  }
+}
+
+async function spotifyAccountPage(id: string, cursor: string | null): Promise<TrackPage> {
   if (!isConfigured("spotify")) throw new LibraryError(t("error.libSpotifyNoLogin"), "not_configured");
   if (!tokenStores.spotify.getSnapshot()) throw new LibraryError(t("error.libSpotifyNotConnected"), "not_connected");
   return withToken("spotify", async (token) => {

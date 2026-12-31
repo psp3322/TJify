@@ -58,8 +58,7 @@ function AboutKo({ aiEnabled }: { aiEnabled: boolean }) {
           <ul className="list-disc space-y-1 pl-5">
             <li>YouTube·YouTube Music: 공개나 일부 공개 재생목록은 로그인 없이 가져와요 (YouTube API 키가 있을 때). YouTube Music 자동 믹스는 안 돼요.</li>
             <li>
-              Spotify: Spotify 정책(2026년 2월 변경)상 연결한 계정이 만들었거나 공동 작업 중인 플레이리스트만 읽을 수 있어요. 다른 사람 플레이리스트나 Spotify가 만든
-              플레이리스트는 막혀 있어요.
+              Spotify: 계정을 연결하면 직접 만들거나 공동 작업 중인 목록을 읽을 수 있어요. 공개 미리보기는 일부 곡만 포함할 수 있어요.
             </li>
             <li>가져온 목록의 주소를 친구에게 보내면 같은 목록이 바로 열려요 (YouTube 재생목록).</li>
           </ul>
@@ -67,7 +66,7 @@ function AboutKo({ aiEnabled }: { aiEnabled: boolean }) {
 
         <Item title="개인정보는요?">
           <p>
-            이 사이트는 서버 없이 GitHub Pages에서 돌아가요. 노래방 번호 검색, YouTube·Spotify, AI 요청은 모두 이 브라우저에서 해당 서비스로 바로 가고, 찾은 번호·부른
+            공개 미리보기 기능이 켜진 서버에는 Spotify 목록 ID를 보내요. 그 외 서비스 요청은 브라우저에서 직접 보내고, 찾은 번호·부른
             기록·로그인 정보·API 키는 이 브라우저에만 저장돼요. 로그인은 읽기 권한만 요청하고, 난이도를 추정할 때는 곡 제목과 가수 이름만 AI에 보내요. Gemini 무료
             등급에서는 보낸 곡 제목·가수가 Google 서비스 개선에 쓰일 수 있어요.
           </p>
@@ -129,8 +128,7 @@ function AboutEn({ aiEnabled }: { aiEnabled: boolean }) {
           <ul className="list-disc space-y-1 pl-5">
             <li>YouTube / YouTube Music: public or unlisted playlists load without signing in (when a YouTube API key is set). Auto-generated mixes don&apos;t work.</li>
             <li>
-              Spotify: since Spotify&apos;s February 2026 policy change, only playlists created by, or shared for collaboration with, the connected account can be read.
-              Other people&apos;s playlists and Spotify-made playlists are blocked.
+              Spotify: connect your account for playlists you own or collaborate on. Public previews may omit tracks.
             </li>
             <li>Send the page address to a friend and the same list opens for them (YouTube playlists).</li>
           </ul>
@@ -138,7 +136,7 @@ function AboutEn({ aiEnabled }: { aiEnabled: boolean }) {
 
         <Item title="What about privacy?">
           <p>
-            This site runs on GitHub Pages with no server. Karaoke lookups and YouTube, Spotify and AI requests go straight from this browser to those services, and your
+            When public previews are enabled, the server receives the Spotify playlist ID. Other requests go directly to the services. Your
             numbers, singing history, sign-ins and API keys are stored only in this browser. Sign-in asks for read access only, and only song titles and artists are sent
             to the AI. On Gemini&apos;s free tier, the titles and artists you send may be used to improve Google&apos;s products.
           </p>
