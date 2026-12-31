@@ -158,3 +158,9 @@ Next.js 16(App Router, 정적 내보내기), React 19, TypeScript, Tailwind CSS 
 ## 매칭이 틀릴 때
 
 가수 이름의 영어·한글 표기가 달라 `?`가 자주 붙는다면 `src/lib/text/artist-aliases.ts`에 한 줄을 추가하는 것이 가장 빠릅니다. 검색어를 만드는 규칙은 `src/lib/karaoke/matcher.ts`와 `providers.ts`에 있습니다.
+
+## Spotify 공개 링크
+
+공개 사이트의 `src/lib/config.ts`는 `https://psp3322.github.io/TJify/`에서만 Sites가 관리하는 Cloudflare Worker로 연결합니다. Worker는 공개 Spotify 미리보기의 곡 정보만 반환합니다. CORS는 다른 사이트의 브라우저 접근을 제한하며 사용자 인증 수단은 아닙니다.
+
+직접 관리하는 Cloudflare 계정으로 이전하려면 `spotify-worker.mjs`의 origin과 리디렉션 경로를 확인한 뒤 저장소 루트에서 `npx wrangler deploy`를 실행하세요. 출력된 HTTPS 주소로 `spotifyPreviewBase`의 서버 주소를 변경하고 Pages를 다시 배포합니다. GitHub에 소스를 올리는 것만으로 Sites Worker가 갱신되지는 않습니다.

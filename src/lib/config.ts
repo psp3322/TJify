@@ -30,3 +30,12 @@ export function siteUrl(): string {
 export function assetUrl(path: string): string {
   return `${BASE_PATH}${path}`;
 }
+
+/** GitHub Pages의 공개 목록만 전용 Worker에 요청한다. 다른 배포에는 자동 적용하지 않는다. */
+export function spotifyPreviewBase(): string | null {
+  if (PUBLIC_CONFIG.spotifyEmbed) return BASE_PATH;
+  if (typeof window === "undefined") return null;
+  return window.location.origin === "https://psp3322.github.io" && BASE_PATH === "/TJify"
+    ? "https://norebangifer-spotify.craftybeacon512.chatgpt.site"
+    : null;
+}

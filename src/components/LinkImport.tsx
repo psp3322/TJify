@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { PUBLIC_CONFIG } from "@/lib/config";
+import { spotifyPreviewBase } from "@/lib/config";
 import { forgetLink, linkHistoryStore } from "@/lib/client/stores";
 import { useStoredValue } from "@/lib/client/stored-value";
 import { useT } from "@/lib/i18n/react";
@@ -49,7 +49,7 @@ export function LinkImport({ session, onImport }: Props) {
       )}
     />
   );
-  const spotifyNote = PUBLIC_CONFIG.spotifyEmbed ? t("library.embedHint") : !session ? null : session.spotify.configured ? t("link.spotifyConfigured") : t("link.spotifyNoLogin");
+  const spotifyNote = !session ? null : spotifyPreviewBase() !== null ? t("library.embedHint") : session.spotify.configured ? t("link.spotifyConfigured") : t("link.spotifyNoLogin");
 
   return (
     <div className="space-y-3 rounded-2xl border border-line bg-surface p-4">

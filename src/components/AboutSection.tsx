@@ -60,7 +60,7 @@ function AboutKo({ aiEnabled }: { aiEnabled: boolean }) {
             <li>
               Spotify: 계정을 연결하면 직접 만들거나 공동 작업 중인 목록을 읽을 수 있어요. 공개 미리보기는 일부 곡만 포함할 수 있어요.
             </li>
-            <li>가져온 목록의 주소를 친구에게 보내면 같은 목록이 바로 열려요 (YouTube 재생목록).</li>
+            <li>공개 목록은 ‘이 목록 공유’로 보낼 수 있어요. 파일로 교체한 곡과 내 기록은 공유되지 않아요.</li>
           </ul>
         </Item>
 
@@ -130,7 +130,7 @@ function AboutEn({ aiEnabled }: { aiEnabled: boolean }) {
             <li>
               Spotify: connect your account for playlists you own or collaborate on. Public previews may omit tracks.
             </li>
-            <li>Send the page address to a friend and the same list opens for them (YouTube playlists).</li>
+            <li>Share a public playlist with “Share this list”. File replacements and your history stay on your device.</li>
           </ul>
         </Item>
 

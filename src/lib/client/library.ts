@@ -1,6 +1,6 @@
 "use client";
 
-import { assetUrl, PUBLIC_CONFIG } from "@/lib/config";
+import { spotifyPreviewBase } from "@/lib/config";
 import { UpstreamError } from "@/lib/http";
 import { t } from "@/lib/i18n";
 import * as spotify from "@/lib/sources/spotify";
@@ -10,7 +10,7 @@ import { isConfigured, tokenStores, withToken } from "./auth";
 import { youtubeApiKey } from "./settings";
 
 /*
- * 곡 목록 불러오기. 서버 없이 방문자 브라우저에서 YouTube Data API와 Spotify Web API를 바로 부른다.
+ * 곡 목록 불러오기. 공개 미리보기 외에는 방문자 브라우저에서 YouTube Data API와 Spotify Web API를 바로 부른다.
  *  YouTube : 공개·일부 공개 재생목록은 API 키(사이트에 넣어 둔 키나 설정에 넣은 내 키)로 로그인 없이 읽는다.
  *            키가 없거나 비공개 재생목록이면 YouTube를 연결한 계정의 토큰으로 읽는다.
  *  Spotify : 2026년 2월 정책 변경으로 개발 모드 앱은 연결한 계정이 만들었거나 공동 작업 중인 플레이리스트만 읽을 수 있다.
@@ -58,8 +58,9 @@ async function spotifyLinkPage(id: string, cursor: string | null): Promise<Track
   } catch (error) {
     const unavailable = error instanceof LibraryError ||
       (error instanceof UpstreamError && (error.status === 403 || error.status === 404));
-    if (cursor || !PUBLIC_CONFIG.spotifyEmbed || !unavailable) throw error;
-    const response = await fetch(assetUrl(`/api/spotify/${id}`), { signal: AbortSignal.timeout(20000) });
+    const base = spotifyPreviewBase();
+    if (cursor || base === null || !unavailable) throw error;
+    const response = await fetch(`${base}/api/spotify/${id}`, { credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(20000) });
     if (!response.ok) throw new UpstreamError(t("library.embedFailed"), response.status);
     return response.json();
   }

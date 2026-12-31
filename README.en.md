@@ -30,16 +30,16 @@ No link? Paste "Artist - Title" one per line in the **Paste a list** tab. A Spot
 | Link | Without signing in | Notes |
 | --- | --- | --- |
 | YouTube / YouTube Music playlist (contains `list=`) | Yes (when a YouTube API key is set) | Public or unlisted playlists only. Auto-generated mixes don't work |
-| Spotify playlist | No | Only playlists created by, or shared for collaboration with, the connected account |
+| Spotify playlist | Public preview | Connect your account for all available pages of owned or collaborative playlists |
 
-Since Spotify's February 2026 policy change, apps in development mode can't read other people's playlists (even public ones) or playlists made by Spotify. There's no way around this with the official API, so pasting the song list is the quickest option for a friend's playlist.
+GitHub Pages reads public Spotify previews via a separate Cloudflare Worker. Previews may be incomplete or change format.
 
-After importing, the page address becomes `/?import=<playlist link>`. For YouTube playlists, you can send that address to a friend to open the same list.
+Use “Share this list” to send a public Spotify or YouTube playlist to another device.
 
 ### Importing more Spotify songs
 
 - When connected, the app follows Spotify pagination until the last page. Duplicate IDs appear once. Retry beside an error resumes the failed page.
-- On GitHub Pages, enter the playlist link and select an Exportify CSV or the saved HTML of its Spotify embed. The replacement is local to the current tab and does not survive a reload or travel with shared links.
+- Use an Exportify CSV if a preview is incomplete. Files and personal history are excluded from shared links.
 - For a personal server, run `NEXT_PUBLIC_SPOTIFY_EMBED=1 npm run build` then `npm run preview`. If disconnected or denied access on the first page, the server requests the public embed using the playlist ID. The embed may omit tracks or change format. GitHub Pages cannot run this endpoint.
 
 ## How numbers, difficulty and popularity are decided
@@ -56,7 +56,7 @@ After importing, the page address becomes `/?import=<playlist link>`. For YouTub
 
 ## Privacy
 
-- The GitHub Pages version has no server. Karaoke lookups and YouTube, Spotify and AI requests go straight from your browser to those services.
+- Public Spotify previews send the playlist ID to a Cloudflare Worker without login tokens or personal API keys. Other service requests go directly from the browser.
 - Connecting an account asks for read access only. Sign-in tokens, API keys you add in settings, found numbers, numbers you picked, your ratings and your singing history are stored only in your browser.
 - Only song titles and artists are sent to the AI. On Gemini's free tier, what you send may be used to improve Google's products.
 

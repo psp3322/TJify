@@ -349,6 +349,7 @@ export default function TjifyApp() {
             <LinkImport session={s} onImport={openLink} />
             {activeLink && (
               <LinkHeader
+                key={libKey}
                 t={t}
                 link={activeLink}
                 title={library.title}
@@ -651,13 +652,23 @@ function LinkHeader({
   onReload(): void;
 }) {
   const [copied, setCopied] = useState(false);
+  const [manual, setManual] = useState(false);
+  const shareUrl = `${siteUrl()}?import=${encodeURIComponent(canonicalLinkUrl(link))}`;
   const share = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({ url: shareUrl, title: title || SITE_NAME });
+        return;
+      } catch (error) {
+        if (error instanceof Error && error.name === "AbortError") return;
+      }
+    }
     try {
-      await navigator.clipboard.writeText(`${siteUrl()}?import=${encodeURIComponent(canonicalLinkUrl(link))}`);
+      await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {
-      // 클립보드 권한이 없으면 조용히 넘어간다
+      setManual(true)
     }
   };
   return (
@@ -677,7 +688,7 @@ function LinkHeader({
         >
           {t("linkHeader.open")}
         </a>
-        {link.source === "youtube" && (
+        {(link.source === "youtube" || (!loading && !failed)) && (
           <button type="button" onClick={share} className="rounded-full border border-line px-3 py-1 text-sm text-muted hover:text-ink">
             {copied ? t("linkHeader.copied") : t("linkHeader.share")}
           </button>
@@ -690,6 +701,10 @@ function LinkHeader({
         >
           {t("linkHeader.reload")}
         </button>
+        {manual && (
+          <input readOnly value={shareUrl} aria-label={t("linkHeader.share")} onFocus={(e) => e.target.select()}
+            className="w-full rounded-lg border border-line bg-surface p-2 text-sm" />
+        )}
       </div>
     </div>
   );
